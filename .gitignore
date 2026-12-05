@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.data/
+.vercel/
+.env*
+next-env.d.ts
+*.tsbuildinfo
+
+# Rebuilt from assets/ by scripts/assets.mjs before every build
+public/sign.avif
+app/icon.png

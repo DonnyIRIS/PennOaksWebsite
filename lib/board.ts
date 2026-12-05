@@ -1,0 +1,157 @@
+import { unstable_cache, revalidateTag } from 'next/cache';
+import { get, put } from '@vercel/blob';
+import { promises as fs } from 'fs';
+import path from 'path';
+
+export type Section = 'announcements' | 'events' | 'classifieds';
+export const CATEGORIES = { 'for-sale': 'For sale', wanted: 'Wanted', free: 'Free', lost: 'Lost', found: 'Found' } as const;
+export type Category = keyof typeof CATEGORIES;
+export type Post = {
+  id: string;
+  section: Section;
+  title: string;
+  body: string;
+  name: string;
+  createdAt: number;
+  ipHash: string;
+  byAdmin?: boolean;
+  category?: Category;
+  price?: string;
+  contact?: string;
+  date?: string;
+  time?: string;
+  place?: string;
+};
+export type InfoSection = { id: string; title: string; body: string };
+export type Role = 'admin' | 'moderator';
+// Staff sign-in accounts. Only a salted hash of each password is stored.
+export type Account = { id: string; username: string; role: Role; salt: string; hash: string; createdAt: number };
+export type Board = { posts: Post[]; info: InfoSection[]; settings: { openAnnouncements: boolean }; accounts: Account[] };
+
+// The whole board lives in one JSON document: Vercel Blob in production, a local file in development.
+const KEY = 'board.json';
+const FILE = path.join(process.cwd(), '.data', KEY);
+const onBlob = Boolean(process.env.VERCEL || process.env.BLOB_READ_WRITE_TOKEN);
+const DAY = 864e5;
+const TZ = 'America/New_York';
+const NL = String.fromCharCode(10);
+
+const seed = (): Board => ({
+  posts: [],
+  info: [{ id: 'contact', title: 'Contact', body: ['Penn Oaks Campground', 'Seasonal campsites', 'Phone: 814-744-3621'].join(NL) }],
+  settings: { openAnnouncements: false },
+  accounts: [],
+});
+
+async function read(): Promise<{ board: Board; etag?: string }> {
+  let text: string | undefined;
+  let etag: string | undefined;
+  if (onBlob) {
+    const res = await get(KEY, { access: 'private', useCache: false });
+    if (res?.stream) {
+      text = await new Response(res.stream).text();
+      etag = res.blob.etag;
+    }
+  } else {
+    text = await fs.readFile(FILE, 'utf8').catch(() => undefined);
+  }
+  if (!text) return { board: seed() };
+  return { board: { ...seed(), ...(JSON.parse(text) as Partial<Board>) }, etag };
+}
+
+export const getBoard = unstable_cache(async () => (await read()).board, ['penn-oaks-board'], {
+  tags: ['board'],
+  revalidate: 900,
+});
+
+export class BoardError extends Error {}
+
+function prune(b: Board) {
+  const now = Date.now();
+  const monthAgo = new Date(now - 30 * DAY).toISOString().slice(0, 10);
+  b.posts = b.posts
+    .filter((p) =>
+      p.section === 'events' ? (p.date || '') >= monthAgo : p.section === 'classifieds' ? now - p.createdAt < 60 * DAY : true,
+    )
+    .slice(-800);
+}
+
+// Read the latest copy, change it, and write it back. The write only succeeds if nobody
+// else saved in between; otherwise it starts over with the newer copy.
+export async function mutate<T>(change: (b: Board) => T): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    const { board, etag } = await read();
+    const result = change(board);
+    prune(board);
+    const json = JSON.stringify(board);
+    try {
+      if (onBlob) {
+        await put(KEY, json, {
+          access: 'private',
+          contentType: 'application/json',
+          addRandomSuffix: false,
+          ...(etag ? { ifMatch: etag } : { allowOverwrite: false }),
+        });
+      } else {
+        await fs.mkdir(path.dirname(FILE), { recursive: true });
+        await fs.writeFile(FILE, json);
+      }
+      revalidateTag('board', { expire: 0 });
+      return result;
+    } catch (err) {
+      if (!onBlob || attempt >= 3) throw err;
+    }
+  }
+}
+
+export function addPost(post: Post, limits: boolean) {
+  return mutate((b) => {
+    if (limits) {
+      const now = Date.now();
+      const open = b.posts.filter((p) => !p.byAdmin);
+      const mine = open.filter((p) => p.ipHash === post.ipHash);
+      if (post.section === 'announcements' && !b.settings.openAnnouncements) throw new BoardError('closed');
+      if (mine.filter((p) => now - p.createdAt < DAY / 24).length >= 10) throw new BoardError('rate');
+      if (mine.filter((p) => now - p.createdAt < DAY).length >= 30) throw new BoardError('rate');
+      if (open.filter((p) => now - p.createdAt < DAY).length >= 120) throw new BoardError('busy');
+    }
+    b.posts.push(post);
+  });
+}
+
+export const todayISO = () => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date());
+
+export function visible(board: Board, section: Section): Post[] {
+  const posts = board.posts.filter((p) => p.section === section);
+  if (section === 'events') {
+    const today = todayISO();
+    const key = (p: Post) => (p.date || '') + (p.time || '99');
+    return posts.filter((p) => (p.date || '') >= today).sort((a, b) => key(a).localeCompare(key(b)));
+  }
+  const fresh = section === 'classifieds' ? posts.filter((p) => Date.now() - p.createdAt < 45 * DAY) : posts;
+  return fresh.sort((a, b) => b.createdAt - a.createdAt);
+}
+
+export function dayParts(iso: string) {
+  const d = new Date(iso + 'T12:00:00Z');
+  const f = (o: Intl.DateTimeFormatOptions) => d.toLocaleDateString('en-US', { timeZone: 'UTC', ...o });
+  return {
+    weekday: f({ weekday: 'short' }),
+    day: f({ day: 'numeric' }),
+    mon: f({ month: 'short' }),
+    month: f({ month: 'long', year: 'numeric' }),
+    short: f({ weekday: 'short', month: 'short', day: 'numeric' }),
+  };
+}
+
+export function clock(t?: string) {
+  if (!t) return '';
+  const [h, m] = t.split(':').map(Number);
+  return ((h + 11) % 12) + 1 + ':' + String(m).padStart(2, '0') + (h < 12 ? ' AM' : ' PM');
+}
+
+export function when(ms: number) {
+  const d = new Date(ms);
+  if (new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(d) === todayISO()) return 'today';
+  return d.toLocaleDateString('en-US', { timeZone: TZ, month: 'short', day: 'numeric' });
+}

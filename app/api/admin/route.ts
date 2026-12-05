@@ -1,0 +1,113 @@
+import { randomBytes } from 'crypto';
+import { cookies } from 'next/headers';
+import { BoardError, mutate, type Role } from '@/lib/board';
+import { checkLogin, clean, COOKIE, currentStaff, goTo, hashPassword, ipHash, OWNER, sameOrigin, sessionCookie } from '@/lib/auth';
+
+const SESSION = { ...COOKIE, maxAge: 30 * 86400 };
+const fail = (code: string) => goTo('/admin?error=' + code);
+// Passwords are taken as typed (no trimming), up to 100 characters.
+const password = (v: FormDataEntryValue | null) => String(v ?? '').slice(0, 100);
+
+// Failed sign-ins per network over the last 15 minutes. Kept in memory: it slows
+// password guessing without needing a database.
+const failed = new Map<string, number[]>();
+function recentFailures(ip: string) {
+  if (failed.size > 5000) failed.clear();
+  const list = (failed.get(ip) || []).filter((t) => Date.now() - t < 15 * 60e3);
+  failed.set(ip, list);
+  return list;
+}
+
+export async function POST(req: Request) {
+  if (!sameOrigin(req)) return new Response('Bad request', { status: 400 });
+  const f = await req.formData();
+  const action = clean(f.get('action'), 20);
+  const jar = await cookies();
+
+  if (action === 'login') {
+    const tries = recentFailures(await ipHash());
+    if (tries.length >= 8) return fail('locked');
+    const match = await checkLogin(clean(f.get('username'), 24), password(f.get('password')));
+    if (!match) {
+      tries.push(Date.now());
+      await new Promise((r) => setTimeout(r, 1200));
+      return fail('login');
+    }
+    jar.set('po_admin', sessionCookie(match.staff.id, match.key), SESSION);
+    return goTo('/admin');
+  }
+
+  const me = await currentStaff();
+  if (!me) return fail('signin');
+
+  if (action === 'logout') {
+    jar.delete('po_admin');
+    return goTo('/');
+  }
+  if (action === 'password') {
+    const next = password(f.get('next'));
+    if (me.id === OWNER.id || !(await checkLogin(me.username, password(f.get('current'))))) return fail('current');
+    if (next.length < 8) return fail('password');
+    const fresh = hashPassword(next);
+    await mutate((b) => {
+      b.accounts = b.accounts.map((a) => (a.id === me.id ? { ...a, ...fresh } : a));
+    });
+    jar.set('po_admin', sessionCookie(me.id, fresh.hash), SESSION);
+    return goTo('/admin?saved=1');
+  }
+
+  // Everything below is for admins only.
+  if (me.role !== 'admin') return fail('adminonly');
+
+  if (action === 'settings') {
+    const open = f.get('openAnnouncements') === 'on';
+    await mutate((b) => {
+      b.settings.openAnnouncements = open;
+    });
+  }
+  if (action === 'info-save') {
+    const id = clean(f.get('id'), 20) || randomBytes(4).toString('hex');
+    const title = clean(f.get('title'), 60);
+    const body = clean(f.get('body'), 4000);
+    if (!title) return fail('missing');
+    await mutate((b) => {
+      const existing = b.info.find((s) => s.id === id);
+      if (existing) Object.assign(existing, { title, body });
+      else b.info.push({ id, title, body });
+    });
+  }
+  if (action === 'info-delete') {
+    const id = clean(f.get('id'), 20);
+    await mutate((b) => {
+      b.info = b.info.filter((s) => s.id !== id);
+    });
+  }
+  if (action === 'account-add') {
+    const username = clean(f.get('username'), 24).toLowerCase();
+    const asked = clean(f.get('role'), 12);
+    const role: Role | undefined = asked === 'admin' || asked === 'moderator' ? asked : undefined;
+    const secret = password(f.get('password'));
+    if (!/^[a-z0-9][a-z0-9._-]{2,23}$/.test(username) || username === OWNER.username) return fail('username');
+    if (secret.length < 8) return fail('password');
+    if (!role) return fail('missing');
+    const account = { id: randomBytes(4).toString('hex'), username, role, ...hashPassword(secret), createdAt: Date.now() };
+    try {
+      await mutate((b) => {
+        if (b.accounts.some((a) => a.username === username)) throw new BoardError('taken');
+        if (b.accounts.length >= 50) throw new BoardError('full');
+        b.accounts.push(account);
+      });
+    } catch (err) {
+      if (err instanceof BoardError) return fail(err.message);
+      throw err;
+    }
+  }
+  if (action === 'account-delete') {
+    const id = clean(f.get('id'), 20);
+    if (id === me.id) return fail('self');
+    await mutate((b) => {
+      b.accounts = b.accounts.filter((a) => a.id !== id);
+    });
+  }
+  return goTo('/admin?saved=1');
+}

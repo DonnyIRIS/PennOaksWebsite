@@ -1,0 +1,75 @@
+/* Home: weather for Leeper, painted like the road sign (green panel, gold lettering) */
+.weather {
+  margin-top: 26px;
+  padding: 16px 18px 14px;
+  border-bottom: 3px solid var(--pin);
+  border-radius: 10px;
+  background: var(--green-deep);
+  color: #f1f4ec;
+}
+
+.weather h2 {
+  margin: 0 0 2px;
+  color: #fff;
+  font-size: 1.25rem;
+}
+
+.weather p {
+  margin: 0;
+}
+
+.weather a {
+  color: var(--gold);
+}
+
+.weather-now {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.weather-now b {
+  flex: none;
+  color: var(--gold);
+  font: 700 3.4rem/1 var(--display);
+}
+
+.weather-next {
+  display: grid;
+  grid-template-columns: max-content 1fr max-content;
+  column-gap: 14px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.weather-next li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: baseline;
+  padding: 8px 0;
+  border-top: 1px solid rgb(255 255 255 / 0.16);
+}
+
+.weather-next span:first-child {
+  font-weight: 600;
+}
+
+.weather-next span + span {
+  color: #cfd9cc;
+  font-size: 0.95rem;
+}
+
+.weather-next b {
+  color: var(--gold);
+  font-weight: 700;
+  text-align: right;
+}
+
+.weather-note {
+  padding-top: 10px;
+  border-top: 1px solid rgb(255 255 255 / 0.16);
+  color: #cfd9cc;
+  font-size: 0.9rem;
+}

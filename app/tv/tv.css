@@ -1,0 +1,222 @@
+/* TV display. The screen is laid out like the road sign: green panel, pinstripe border, gold lettering.
+   One base size follows the screen (width or height, whichever is tighter) and everything else is in em,
+   so the layout fills a TV of any resolution without scrolling. */
+.tv {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / 1.5fr 1fr 1.2fr;
+  gap: 0.8em 1.7em;
+  padding: 1.7em 2.5em 1.4em;
+  overflow: hidden;
+  background: var(--green-deep);
+  color: #f4f6f1;
+  font-size: min(1.45vw, 2.58vh);
+  line-height: 1.35;
+  cursor: none;
+}
+
+.tv::before {
+  content: '';
+  position: absolute;
+  inset: 0.6em 0.7em;
+  border: 0.14em solid var(--pin);
+  border-radius: 0.7em;
+  pointer-events: none;
+}
+
+.tv p {
+  margin: 0;
+}
+
+.tv h1,
+.tv h2 {
+  margin: 0;
+  color: var(--gold);
+}
+
+.tv-head,
+.tv-foot {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 1.4em;
+}
+
+.tv-head img {
+  width: auto;
+  height: 4.6em;
+  border-radius: 0.25em;
+}
+
+.tv-head h1 {
+  font-size: 2.7em;
+}
+
+.tv .tv-clock {
+  margin-left: auto;
+  text-align: right;
+}
+
+.tv-clock b {
+  display: block;
+  color: var(--gold);
+  font: 700 2.3em/1.1 var(--display);
+}
+
+.tv-col {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.tv-col h2 {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 0.2em;
+  border-bottom: 0.1em solid var(--pin);
+  font-size: 1.55em;
+}
+
+.tv-pages {
+  color: #b9c7bb;
+  font: 400 0.5em var(--text);
+}
+
+.tv-list {
+  animation: tv-in 0.5s ease-out;
+}
+
+@keyframes tv-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tv-list {
+    animation: none;
+  }
+}
+
+.tv-list article {
+  padding: 0.5em 0;
+  border-bottom: 0.04em solid rgba(116, 168, 95, 0.4);
+}
+
+.tv h3 {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 1.2em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.tv .tv-body {
+  display: -webkit-box;
+  margin-top: 0.2em;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.tv-news .tv-body {
+  -webkit-line-clamp: 4;
+}
+
+.tv-meta,
+.tv-empty {
+  color: #b9c7bb;
+  font-size: 0.8em;
+}
+
+.tv .tv-meta {
+  margin-top: 0.15em;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.tv-empty {
+  padding: 0.7em 0;
+  font-size: 1em;
+}
+
+.tv-events article {
+  display: grid;
+  grid-template-columns: 3.3em minmax(0, 1fr);
+  gap: 0.8em;
+  align-items: center;
+}
+
+.tv-date {
+  padding: 0.25em 0 0.3em;
+  border-radius: 0.3em;
+  background: var(--gold);
+  color: var(--ink);
+  font-size: 0.75em;
+  font-weight: 700;
+  line-height: 1.05;
+  text-align: center;
+}
+
+.tv-date b {
+  display: block;
+  font: 700 2.6em/1 var(--display);
+}
+
+.tv-tag {
+  margin-right: 0.5em;
+  padding: 0.05em 0.6em 0.1em;
+  border: 0.1em solid var(--gold);
+  border-radius: 99em;
+  color: var(--gold);
+  font-size: 0.62em;
+  vertical-align: 0.2em;
+}
+
+.tv-tag-lost {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.tv-tag-found {
+  border-color: var(--pin);
+  background: var(--pin);
+  color: var(--ink);
+}
+
+.tv-price {
+  margin-left: 0.5em;
+  color: var(--gold);
+}
+
+.tv-qr {
+  width: 4.2em;
+  height: 4.2em;
+  padding: 0.3em;
+  border-radius: 0.25em;
+  background: #fff;
+}
+
+.tv-qr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tv-foot b {
+  display: block;
+  color: var(--gold);
+  font: 700 1.5em/1.2 var(--display);
+}
+
+.tv .tv-offline {
+  margin-left: auto;
+  color: #ffd9a8;
+}

@@ -1,0 +1,468 @@
+/* Colours are sampled from the Penn Oaks road sign: panel green, pinstripe green, lettering gold, post brown. */
+:root {
+  --green: #315242;
+  --green-deep: #22392e;
+  --pin: #74a85f;
+  --gold: #e3bb77;
+  --post: #7b5f38;
+  --paper: #f4f6f1;
+  --ink: #18251d;
+  --muted: #55645a;
+  --line: #d2dacf;
+  --danger: #9b2c1c;
+  --display: 'Zilla Slab', Rockwell, Georgia, serif;
+  --text: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.0625rem/1.55 var(--text);
+  -webkit-text-size-adjust: 100%;
+}
+
+a {
+  color: var(--green);
+  text-underline-offset: 3px;
+}
+
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* Header strip */
+.top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px max(16px, calc((100% - 680px) / 2));
+  background: var(--green-deep);
+  border-bottom: 3px solid var(--pin);
+}
+
+.top .logo {
+  flex: none;
+  width: 92px;
+}
+
+.top img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+
+.top nav {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 2px 20px;
+}
+
+.top-home nav {
+  margin: 4px auto;
+}
+
+.top nav a {
+  padding: 5px 0;
+  color: #f1f4ec;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.top nav a[aria-current] {
+  color: var(--gold);
+  text-decoration: underline;
+}
+
+@media (min-width: 620px) {
+  .top nav {
+    display: flex;
+    gap: 26px;
+  }
+}
+
+main {
+  max-width: 712px;
+  margin: 0 auto;
+  padding: 26px 16px 56px;
+}
+
+h1,
+h2 {
+  font-family: var(--display);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--green-deep);
+}
+
+h1 {
+  margin: 0 0 14px;
+  font-size: 2.1rem;
+}
+
+h2 {
+  margin: 34px 0 8px;
+  font-size: 1.5rem;
+}
+
+h3 {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.3;
+}
+
+p {
+  margin: 0 0 12px;
+}
+
+/* Home: the road sign standing on its posts */
+.hero {
+  text-align: center;
+}
+
+.roadsign {
+  position: relative;
+  width: min(70vw, 320px);
+  margin: 8px auto 0;
+  padding-bottom: 34px;
+}
+
+.roadsign img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+}
+
+.roadsign::before,
+.roadsign::after {
+  content: '';
+  position: absolute;
+  top: -10px;
+  bottom: 0;
+  width: 13px;
+  border-radius: 3px 3px 0 0;
+  background: var(--post);
+}
+
+.roadsign::before {
+  left: -14px;
+}
+
+.roadsign::after {
+  right: -14px;
+}
+
+.ground {
+  height: 4px;
+  margin-bottom: 22px;
+  border-radius: 2px;
+  background: var(--pin);
+}
+
+.lede {
+  max-width: 34em;
+  margin: 0 auto;
+  color: var(--muted);
+}
+
+/* Lists of short rows (home page, admin) */
+.board h2 a {
+  color: inherit;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rows li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.rows li > a {
+  font-weight: 600;
+}
+
+.rows li > span {
+  color: var(--muted);
+  font-size: 0.95rem;
+  text-align: right;
+}
+
+.rows li > span:first-child {
+  text-align: left;
+}
+
+.empty {
+  color: var(--muted);
+}
+
+/* Posts */
+.post {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 16px;
+}
+
+.body {
+  margin: 6px 0 8px;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.meta,
+.where,
+.note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.where {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.contact {
+  display: block;
+  color: var(--ink);
+}
+
+.price {
+  margin-left: 10px;
+  color: var(--green);
+  font-weight: 700;
+}
+
+.tag {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 1px 9px;
+  border: 1.5px solid var(--green);
+  border-radius: 999px;
+  color: var(--green);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.tag-lost {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--ink);
+}
+
+.tag-found {
+  border-color: var(--green);
+  background: var(--green);
+  color: #fff;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0 8px;
+}
+
+.chips a {
+  padding: 5px 13px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.chips a[aria-current] {
+  border-color: var(--green);
+  background: var(--green);
+  color: #fff;
+}
+
+/* Events */
+.event {
+  display: grid;
+  grid-template-columns: 58px 1fr;
+  gap: 14px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 16px;
+}
+
+.date {
+  align-self: start;
+  padding: 6px 0 8px;
+  border-radius: 6px;
+  background: var(--green);
+  color: #fff;
+  text-align: center;
+  line-height: 1.1;
+}
+
+.date span {
+  display: block;
+  font-size: 0.85rem;
+}
+
+.date b {
+  font: 700 1.7rem/1 var(--display);
+}
+
+/* Forms */
+.compose,
+.panel {
+  margin: 0 0 18px;
+  border: 1.5px solid var(--green);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.compose summary {
+  padding: 12px 16px;
+  color: var(--green);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.compose form,
+.panel {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+}
+
+.compose form {
+  padding-top: 4px;
+}
+
+label {
+  display: grid;
+  gap: 5px;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.opt {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid #94a297;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font: 400 1rem/1.4 var(--text);
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-weight: 400;
+}
+
+.check input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 1px 0 0;
+  accent-color: var(--green);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 420px) {
+  .pair {
+    grid-template-columns: 1fr;
+  }
+}
+
+button {
+  min-height: 46px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--green);
+  color: #fff;
+  font: 700 1rem var(--text);
+  cursor: pointer;
+}
+
+button.quiet {
+  min-height: 32px;
+  padding: 4px 0;
+  background: none;
+  color: var(--danger);
+  font-weight: 400;
+  font-size: 0.95rem;
+  text-decoration: underline;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+}
+
+.remove {
+  margin-top: 4px;
+}
+
+.signout {
+  margin-top: 30px;
+}
+
+.trap {
+  position: absolute;
+  left: -9999px;
+}
+
+.flash {
+  padding: 10px 14px;
+  border-left: 4px solid var(--pin);
+  border-radius: 6px;
+  background: #e5f0dd;
+}
+
+.flash-error {
+  border-color: var(--danger);
+  background: #fbe9e5;
+}
+
+footer {
+  max-width: 712px;
+  margin: 0 auto;
+  padding: 18px 16px 40px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+footer p {
+  margin: 0 0 6px;
+}

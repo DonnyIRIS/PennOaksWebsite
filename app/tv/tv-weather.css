@@ -1,0 +1,53 @@
+/* Weather: now beside the clock, the next three periods at the bottom right */
+.tv .tv-now {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  margin-left: auto;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.tv-now b {
+  color: var(--gold);
+  font: 700 3.3em/1 var(--display);
+}
+
+.tv-now small {
+  display: block;
+  color: #b9c7bb;
+  font-size: 0.8em;
+  font-weight: 400;
+}
+
+.tv .tv-now + .tv-clock {
+  margin-left: 0;
+  padding-left: 1.4em;
+  border-left: 0.1em solid var(--pin);
+}
+
+.tv-forecast {
+  display: flex;
+  gap: 1.2em;
+  margin-left: auto;
+}
+
+.tv-forecast p {
+  width: 9em;
+  padding-left: 0.8em;
+  border-left: 0.1em solid var(--pin);
+  color: #b9c7bb;
+  font-size: 0.8em;
+}
+
+.tv .tv-forecast b {
+  font-size: 1.75em;
+}
+
+.tv-forecast span {
+  display: block;
+  overflow: hidden;
+  color: #f4f6f1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}

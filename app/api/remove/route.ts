@@ -1,0 +1,15 @@
+import { mutate } from '@/lib/board';
+import { clean, goTo, isStaff, myPosts, sameOrigin } from '@/lib/auth';
+
+export async function POST(req: Request) {
+  if (!sameOrigin(req)) return new Response('Bad request', { status: 400 });
+  const f = await req.formData();
+  const id = clean(f.get('id'), 20);
+  const back = clean(f.get('back'), 40);
+  const page = back.startsWith('/') && !back.startsWith('//') ? back : '/';
+  if (!(await isStaff()) && !(await myPosts()).has(id)) return goTo(page + '?error=denied');
+  await mutate((b) => {
+    b.posts = b.posts.filter((p) => p.id !== id);
+  });
+  return goTo(page + '?removed=1');
+}

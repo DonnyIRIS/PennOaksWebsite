@@ -1,0 +1,214 @@
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+import { CATEGORIES, clock, dayParts, todayISO, when, type Post, type Section } from '@/lib/board';
+import { formToken } from '@/lib/auth';
+
+export type Query = Record<string, string | string[] | undefined>;
+
+const NAV = [
+  ['/announcements', 'Announcements'],
+  ['/events', 'Events'],
+  ['/info', 'Camp info'],
+  ['/classifieds', 'Buy & sell'],
+] as const;
+
+export function Sign() {
+  return <img src="/sign.avif" alt="Penn Oaks Seasonal Campsites" width={520} height={423} />;
+}
+
+export function Shell({ current, home, children }: { current?: string; home?: boolean; children: ReactNode }) {
+  return (
+    <>
+      <header className={home ? 'top top-home' : 'top'}>
+        {!home && (
+          <Link href="/" className="logo">
+            <Sign />
+          </Link>
+        )}
+        <nav aria-label="Sections">
+          {NAV.map(([href, label]) => (
+            <Link key={href} href={href} aria-current={current === href ? 'page' : undefined}>
+              {label}
+            </Link>
+          ))}
+        </nav>
+      </header>
+      <main>{children}</main>
+      <footer>
+        <p>
+          Penn Oaks Campground, seasonal campsites. Call <a href="tel:814-744-3621">814-744-3621</a>.
+        </p>
+        <p>
+          <Link href="/admin">Manage the board</Link>
+        </p>
+      </footer>
+    </>
+  );
+}
+
+const MESSAGES: Record<string, string> = {
+  posted: 'Posted. It is on the board now.',
+  removed: 'Removed from the board.',
+  saved: 'Saved.',
+  retry: 'That did not go through. Wait a few seconds, then post it again.',
+  missing: 'Some required fields were empty. Fill them in and post it again.',
+  date: 'Pick a date that is today or later.',
+  rate: 'You have posted several times in a short while. Try again in an hour.',
+  busy: 'The board has taken a lot of posts today. Try again tomorrow.',
+  closed: 'Only the campground can post announcements.',
+  denied: 'You can only remove posts you made from this phone or computer.',
+  login: 'That username or password is not right.',
+  locked: 'Too many sign-in attempts. Wait 15 minutes, then try again.',
+  signin: 'Sign in first.',
+  adminonly: 'Only an admin can do that.',
+  current: 'The current password is not right.',
+  password: 'Passwords need 8 characters or more.',
+  username: 'Usernames need 3 to 24 letters, numbers, dots, or dashes, and cannot be "owner".',
+  taken: 'That username is already in use.',
+  full: 'The board already has 50 accounts. Delete one before adding another.',
+  self: 'You cannot delete the account you are signed in with.',
+};
+
+export function Flash({ q }: { q: Query }) {
+  const key = q.posted ? 'posted' : q.removed ? 'removed' : q.saved ? 'saved' : typeof q.error === 'string' ? q.error : '';
+  if (!MESSAGES[key]) return null;
+  return (
+    <p className={q.error ? 'flash flash-error' : 'flash'} role="status">
+      {MESSAGES[key]}
+    </p>
+  );
+}
+
+export function Remove({ id, back }: { id: string; back: string }) {
+  return (
+    <form method="post" action="/api/remove" className="remove">
+      <input type="hidden" name="id" value={id} />
+      <input type="hidden" name="back" value={back} />
+      <button type="submit" className="quiet">
+        Remove this post
+      </button>
+    </form>
+  );
+}
+
+export function PostItem({ post, back, canRemove }: { post: Post; back: string; canRemove?: boolean }) {
+  return (
+    <article className="post" id={'p-' + post.id}>
+      {post.category && <span className={'tag tag-' + post.category}>{CATEGORIES[post.category]}</span>}
+      <h3>
+        {post.title}
+        {post.price && <span className="price">{post.price}</span>}
+      </h3>
+      {post.body && <p className="body">{post.body}</p>}
+      <p className="meta">
+        {post.byAdmin ? 'Penn Oaks Campground' : post.name}, {when(post.createdAt)}
+        {post.contact && <span className="contact">Reach me: {post.contact}</span>}
+      </p>
+      {canRemove && <Remove id={post.id} back={back} />}
+    </article>
+  );
+}
+
+export function EventItem({ post, canRemove }: { post: Post; canRemove?: boolean }) {
+  const d = dayParts(post.date!);
+  const where = [clock(post.time), post.place].filter(Boolean).join(', ');
+  return (
+    <article className="event" id={'p-' + post.id}>
+      <time className="date" dateTime={post.date}>
+        <span>{d.weekday}</span>
+        <b>{d.day}</b>
+      </time>
+      <div>
+        <h3>{post.title}</h3>
+        {where && <p className="where">{where}</p>}
+        {post.body && <p className="body">{post.body}</p>}
+        <p className="meta">Added by {post.byAdmin ? 'Penn Oaks Campground' : post.name}</p>
+        {canRemove && <Remove id={post.id} back="/events" />}
+      </div>
+    </article>
+  );
+}
+
+const optional = <span className="opt">optional</span>;
+
+export function Compose({ section, label, open, staff }: { section: Section; label: string; open?: boolean; staff?: boolean }) {
+  const event = section === 'events';
+  const item = section === 'classifieds';
+  return (
+    <details className="compose" open={open}>
+      <summary>{label}</summary>
+      <form method="post" action="/api/post">
+        <input type="hidden" name="section" value={section} />
+        <input type="hidden" name="token" value={formToken()} />
+        <p className="trap" aria-hidden="true">
+          <label>
+            Website
+            <input name="website" tabIndex={-1} autoComplete="off" />
+          </label>
+        </p>
+        {item && (
+          <label>
+            Kind of post
+            <select name="category" required defaultValue="for-sale">
+              {Object.entries(CATEGORIES).map(([value, name]) => (
+                <option key={value} value={value}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <label>
+          {event ? 'What is happening' : item ? 'What it is' : 'Headline'}
+          <input name="title" required maxLength={80} />
+        </label>
+        {event && (
+          <div className="pair">
+            <label>
+              Date
+              <input type="date" name="date" required min={todayISO()} />
+            </label>
+            <label>
+              <span>Time {optional}</span>
+              <input type="time" name="time" />
+            </label>
+          </div>
+        )}
+        {event && (
+          <label>
+            <span>Where {optional}</span>
+            <input name="place" maxLength={80} placeholder="Pavilion, pond, site number" />
+          </label>
+        )}
+        <label>
+          <span>Details {event && optional}</span>
+          <textarea name="body" rows={4} maxLength={1500} required={!event} />
+        </label>
+        {item && (
+          <div className="pair">
+            <label>
+              <span>Price {optional}</span>
+              <input name="price" maxLength={30} placeholder="$40" />
+            </label>
+            <label>
+              <span>How to reach you {optional}</span>
+              <input name="contact" maxLength={80} placeholder="Site number or phone" />
+            </label>
+          </div>
+        )}
+        <label>
+          Your name
+          <input
+            name="name"
+            required={!staff}
+            maxLength={40}
+            autoComplete="name"
+            placeholder={staff ? 'Penn Oaks Campground' : 'First name and site number'}
+          />
+        </label>
+        <p className="note">Anyone with this web address can read what you post.</p>
+        <button type="submit">{label}</button>
+      </form>
+    </details>
+  );
+}

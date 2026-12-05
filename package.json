@@ -1,0 +1,26 @@
+{
+  "name": "penn-oaks-campground",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/assets.mjs && next dev",
+    "build": "node scripts/assets.mjs && next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "@fontsource/atkinson-hyperlegible-next": "5.3.0",
+    "@fontsource/zilla-slab": "5.3.0",
+    "@vercel/blob": "2.9.0",
+    "next": "16.4.6",
+    "qrcode": "1.5.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/qrcode": "1.5.6",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^5"
+  }
+}
