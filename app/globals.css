@@ -101,10 +101,18 @@ label {
   text-decoration: underline;
 }
 
-@media (min-width: 620px) {
+/* Six menu links: three rows of two on a phone, two rows of three on anything wider. */
+@media (min-width: 560px) {
   .top nav {
-    display: flex;
-    gap: 26px;
+    grid-template-columns: repeat(3, max-content);
+    gap: 0 26px;
+  }
+}
+
+/* Larger phones have room for a bigger sign beside the three rows of menu. */
+@media (min-width: 400px) and (max-width: 559px) {
+  .top .logo {
+    width: 112px;
   }
 }
 
@@ -345,6 +353,39 @@ p {
   border-color: var(--green);
   background: var(--green);
   color: #fff;
+}
+
+/* Vrbo rentals */
+.rental {
+  margin: 0 0 16px;
+  padding: 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  scroll-margin-top: 16px;
+}
+
+.rental h2 {
+  margin: 0 0 4px;
+  font-size: 1.35rem;
+}
+
+.rental .body {
+  margin: 8px 0 0;
+}
+
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  margin-top: 14px;
+  padding: 10px 18px;
+  border-radius: 8px;
+  background: var(--green);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
 }
 
 /* Events */

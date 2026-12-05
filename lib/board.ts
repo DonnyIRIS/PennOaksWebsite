@@ -23,10 +23,18 @@ export type Post = {
   place?: string;
 };
 export type InfoSection = { id: string; title: string; body: string };
+// A place to stay that is listed on Vrbo. Staff add these; visitors tap through to Vrbo to book.
+export type Rental = { id: string; title: string; note: string; body: string; url: string };
 export type Role = 'admin' | 'moderator';
 // Staff sign-in accounts. Only a salted hash of each password is stored.
 export type Account = { id: string; username: string; role: Role; salt: string; hash: string; createdAt: number };
-export type Board = { posts: Post[]; info: InfoSection[]; settings: { openAnnouncements: boolean }; accounts: Account[] };
+export type Board = {
+  posts: Post[];
+  info: InfoSection[];
+  rentals: Rental[];
+  settings: { openAnnouncements: boolean };
+  accounts: Account[];
+};
 
 // The whole board lives in one JSON document: Vercel Blob in production, a local file in development.
 const KEY = 'board.json';
@@ -39,6 +47,7 @@ const NL = String.fromCharCode(10);
 const seed = (): Board => ({
   posts: [],
   info: [{ id: 'contact', title: 'Contact', body: ['Penn Oaks Campground', 'Seasonal campsites', 'Phone: 814-744-3621'].join(NL) }],
+  rentals: [],
   settings: { openAnnouncements: false },
   accounts: [],
 });
@@ -59,7 +68,7 @@ async function read(): Promise<{ board: Board; etag?: string }> {
   return { board: { ...seed(), ...(JSON.parse(text) as Partial<Board>) }, etag };
 }
 
-export const getBoard = unstable_cache(async () => (await read()).board, ['penn-oaks-board'], {
+export const getBoard = unstable_cache(async () => (await read()).board, ['penn-oaks-board-2'], {
   tags: ['board'],
   revalidate: 900,
 });
@@ -117,6 +126,19 @@ export function addPost(post: Post, limits: boolean) {
     }
     b.posts.push(post);
   });
+}
+
+// Takes a Vrbo web address the way staff would paste it and returns a safe https link,
+// or nothing if it does not point at Vrbo.
+export function vrboLink(text: string) {
+  try {
+    const url = new URL(/^https?:\/\//i.test(text) ? text : 'https://' + text);
+    if (!/(^|\.)vrbo\.(com|io)$/.test(url.hostname.toLowerCase())) return '';
+    url.protocol = 'https:';
+    return url.toString();
+  } catch {
+    return '';
+  }
 }
 
 export const todayISO = () => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date());

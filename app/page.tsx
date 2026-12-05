@@ -113,6 +113,22 @@ export default async function Home() {
         </ul>
       </section>
 
+      {board.rentals.length > 0 && (
+        <section className="board">
+          <h2>
+            <Link href="/rentals">Vrbo rentals</Link>
+          </h2>
+          <ul className="rows">
+            {board.rentals.slice(0, 4).map((r) => (
+              <li key={r.id}>
+                <Link href={'/rentals#r-' + r.id}>{r.title}</Link>
+                <span>{r.note}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <section className="board">
         <h2>
           <Link href="/info">Camp info</Link>

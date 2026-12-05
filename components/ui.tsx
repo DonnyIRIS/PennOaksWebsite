@@ -10,6 +10,8 @@ const NAV = [
   ['/events', 'Events'],
   ['/info', 'Camp info'],
   ['/classifieds', 'Buy & sell'],
+  ['/rentals', 'Vrbo rentals'],
+  ['/admin', 'Admin login'],
 ] as const;
 
 export function Sign() {
@@ -67,6 +69,8 @@ const MESSAGES: Record<string, string> = {
   taken: 'That username is already in use.',
   full: 'The board already has 50 accounts. Delete one before adding another.',
   self: 'You cannot delete the account you are signed in with.',
+  link: 'That is not a Vrbo web address. Copy the address of the listing from Vrbo and paste it in.',
+  rentals: 'The board already lists 40 rentals. Delete one before adding another.',
 };
 
 export function Flash({ q }: { q: Query }) {

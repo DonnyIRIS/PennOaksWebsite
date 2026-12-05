@@ -1,6 +1,6 @@
 import { randomBytes } from 'crypto';
 import { cookies } from 'next/headers';
-import { BoardError, mutate, type Role } from '@/lib/board';
+import { BoardError, mutate, vrboLink, type Role } from '@/lib/board';
 import { checkLogin, clean, COOKIE, currentStaff, goTo, hashPassword, ipHash, OWNER, sameOrigin, sessionCookie } from '@/lib/auth';
 
 const SESSION = { ...COOKIE, maxAge: 30 * 86400 };
@@ -53,6 +53,38 @@ export async function POST(req: Request) {
       b.accounts = b.accounts.map((a) => (a.id === me.id ? { ...a, ...fresh } : a));
     });
     jar.set('po_admin', sessionCookie(me.id, fresh.hash), SESSION);
+    return goTo('/admin?saved=1');
+  }
+
+  // Admins and moderators both look after the Vrbo rentals list.
+  if (action === 'rental-delete') {
+    const id = clean(f.get('id'), 20);
+    await mutate((b) => {
+      b.rentals = b.rentals.filter((x) => x.id !== id);
+    });
+    return goTo('/admin?saved=1');
+  }
+  if (action === 'rental-save') {
+    const rental = {
+      id: clean(f.get('id'), 20) || randomBytes(4).toString('hex'),
+      title: clean(f.get('title'), 80),
+      note: clean(f.get('note'), 80),
+      body: clean(f.get('body'), 1500),
+      url: vrboLink(clean(f.get('url'), 500)),
+    };
+    if (!rental.title) return fail('missing');
+    if (!rental.url) return fail('link');
+    try {
+      await mutate((b) => {
+        const at = b.rentals.findIndex((x) => x.id === rental.id);
+        if (at >= 0) b.rentals[at] = rental;
+        else if (b.rentals.length >= 40) throw new BoardError('rentals');
+        else b.rentals.push(rental);
+      });
+    } catch (err) {
+      if (err instanceof BoardError) return fail(err.message);
+      throw err;
+    }
     return goTo('/admin?saved=1');
   }
 

@@ -1,11 +1,12 @@
 # Penn Oaks Campground bulletin board
 
 The website for Penn Oaks Campground: announcements, an events calendar, camp info, a buy/sell and
-lost-and-found board, a TV display, and the weather for Leeper, PA.
+lost-and-found board, a list of Vrbo rentals, a TV display, and the weather for Leeper, PA.
 
 - Live site: https://pennoaks.org
 - TV display: https://pennoaks.org/tv
-- Staff sign-in: https://pennoaks.org/admin
+- Vrbo rentals: https://pennoaks.org/rentals (staff add the listings from the admin page)
+- Staff sign-in: https://pennoaks.org/admin, also the "Admin login" tab in the top menu
 
 On an iPhone, open the site in Safari, tap Share, then "Add to Home Screen" to get a Penn Oaks icon
 that opens the board full screen.

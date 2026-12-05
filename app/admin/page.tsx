@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { getBoard, when } from '@/lib/board';
+import { getBoard, when, type Rental } from '@/lib/board';
 import { currentStaff, OWNER } from '@/lib/auth';
 import { Flash, Remove, Shell, type Query } from '@/components/ui';
 
@@ -7,11 +7,45 @@ export const metadata = { title: 'Manage the board', robots: { index: false } };
 
 const ROLES = { admin: 'Admin', moderator: 'Moderator' } as const;
 
+const optional = <span className="opt">optional</span>;
+
+function RentalFields({ rental }: { rental?: Rental }) {
+  return (
+    <>
+      <label>
+        Name of the rental
+        <input name="title" required maxLength={80} defaultValue={rental?.title} placeholder="Lakeside camper, site 12" />
+      </label>
+      <label>
+        Vrbo web address
+        <input
+          name="url"
+          required
+          maxLength={500}
+          defaultValue={rental?.url}
+          inputMode="url"
+          autoCapitalize="none"
+          autoCorrect="off"
+          placeholder="https://www.vrbo.com/1234567"
+        />
+      </label>
+      <label>
+        <span>At a glance {optional}</span>
+        <input name="note" maxLength={80} defaultValue={rental?.note} placeholder="Sleeps 6, from $120 a night" />
+      </label>
+      <label>
+        <span>Details {optional}</span>
+        <textarea name="body" rows={4} maxLength={1500} defaultValue={rental?.body} />
+      </label>
+    </>
+  );
+}
+
 export default async function Page({ searchParams }: { searchParams: Promise<Query> }) {
   const [q, me] = await Promise.all([searchParams, currentStaff()]);
   if (!me) {
     return (
-      <Shell>
+      <Shell current="/admin">
         <h1>Manage the board</h1>
         <Flash q={q} />
         <form method="post" action="/api/admin" className="panel">
@@ -34,7 +68,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
   const admin = me.role === 'admin';
   const posts = [...board.posts].sort((a, b) => b.createdAt - a.createdAt);
   return (
-    <Shell>
+    <Shell current="/admin">
       <h1>Manage the board</h1>
       <Flash q={q} />
       <p>
@@ -139,6 +173,31 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
           </form>
         </>
       )}
+
+      <h2>Vrbo rentals</h2>
+      <p>
+        These show on the <Link href="/rentals">Vrbo rentals</Link> page. Open the listing on Vrbo, copy its web address, and
+        paste it here.
+      </p>
+      {board.rentals.map((r) => (
+        <form key={r.id} method="post" action="/api/admin" className="panel">
+          <input type="hidden" name="id" value={r.id} />
+          <RentalFields rental={r} />
+          <div className="actions">
+            <button type="submit" name="action" value="rental-save">
+              Save rental
+            </button>
+            <button type="submit" name="action" value="rental-delete" className="quiet" formNoValidate>
+              Delete rental
+            </button>
+          </div>
+        </form>
+      ))}
+      <form method="post" action="/api/admin" className="panel">
+        <input type="hidden" name="action" value="rental-save" />
+        <RentalFields />
+        <button type="submit">Add rental</button>
+      </form>
 
       <h2>All posts</h2>
       {posts.length === 0 && <p className="empty">No posts yet.</p>}
