@@ -19,6 +19,9 @@
 }
 
 .weather a {
+  display: inline-block;
+  margin: -13px 0;
+  padding: 13px 0;
   color: var(--gold);
 }
 

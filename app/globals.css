@@ -19,7 +19,14 @@
   box-sizing: border-box;
 }
 
+/* The page sits on the header's green, so the strip behind the iPhone status bar and the
+   bounce at the top of a scroll match the header instead of flashing the paper colour. */
+html {
+  background: var(--green-deep);
+}
+
 body {
+  min-height: 100dvh;
   margin: 0;
   background: var(--paper);
   color: var(--ink);
@@ -32,17 +39,27 @@ a {
   text-underline-offset: 3px;
 }
 
+/* Phones: a soft green flash on tap, and no wait for a double-tap zoom. */
+a,
+button,
+summary,
+label {
+  -webkit-tap-highlight-color: rgb(116 168 95 / 0.3);
+  touch-action: manipulation;
+}
+
 :focus-visible {
   outline: 3px solid var(--gold);
   outline-offset: 2px;
 }
 
-/* Header strip */
+/* Header strip. The env() values keep it clear of the iPhone status bar and, turned sideways, the notch. */
 .top {
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 10px max(16px, calc((100% - 680px) / 2));
+  padding: calc(10px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right), calc((100% - 680px) / 2)) 10px
+    max(16px, env(safe-area-inset-left), calc((100% - 680px) / 2));
   background: var(--green-deep);
   border-bottom: 3px solid var(--pin);
 }
@@ -62,15 +79,18 @@ a {
 .top nav {
   display: grid;
   grid-template-columns: repeat(2, max-content);
-  gap: 2px 20px;
+  gap: 0 20px;
 }
 
 .top-home nav {
   margin: 4px auto;
 }
 
+/* Every link, chip and button is at least 44px tall, the size a thumb needs. */
 .top nav a {
-  padding: 5px 0;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
   color: #f1f4ec;
   font-weight: 600;
   text-decoration: none;
@@ -88,10 +108,26 @@ a {
   }
 }
 
+/* The narrowest phones: a smaller logo and tighter menu so nothing runs off the edge. */
+@media (max-width: 359px) {
+  .top {
+    gap: 12px;
+  }
+
+  .top .logo {
+    width: 70px;
+  }
+
+  .top nav {
+    gap: 0 12px;
+    font-size: 0.94rem;
+  }
+}
+
 main {
   max-width: 712px;
   margin: 0 auto;
-  padding: 26px 16px 56px;
+  padding: 26px max(16px, env(safe-area-inset-right)) 56px max(16px, env(safe-area-inset-left));
 }
 
 h1,
@@ -175,7 +211,13 @@ p {
 }
 
 /* Lists of short rows (home page, admin) */
+.board h2 {
+  margin: 25px 0 0;
+}
+
 .board h2 a {
+  display: inline-block;
+  padding: 9px 0;
   color: inherit;
 }
 
@@ -190,12 +232,20 @@ p {
   justify-content: space-between;
   align-items: baseline;
   gap: 16px;
-  padding: 10px 0;
   border-top: 1px solid var(--line);
+}
+
+.rows li > a,
+.rows li > span {
+  padding: 11px 0;
 }
 
 .rows li > a {
   font-weight: 600;
+}
+
+.rows li > form {
+  flex: none;
 }
 
 .rows li > span {
@@ -280,7 +330,10 @@ p {
 }
 
 .chips a {
-  padding: 5px 13px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 15px;
   border: 1.5px solid var(--line);
   border-radius: 999px;
   background: #fff;
@@ -374,6 +427,24 @@ textarea {
   font: 400 1rem/1.4 var(--text);
 }
 
+input,
+select {
+  min-height: 46px;
+}
+
+/* iPhone draws date and time fields short, centred and wider than their box unless told otherwise. */
+input[type='date'],
+input[type='time'] {
+  min-width: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  text-align: left;
+}
+
+input::-webkit-date-and-time-value {
+  text-align: left;
+}
+
 .check {
   display: flex;
   align-items: flex-start;
@@ -385,6 +456,7 @@ textarea {
   flex: none;
   width: 22px;
   height: 22px;
+  min-height: 0;
   margin: 1px 0 0;
   accent-color: var(--green);
 }
@@ -413,13 +485,14 @@ button {
 }
 
 button.quiet {
-  min-height: 32px;
+  min-height: 44px;
   padding: 4px 0;
   background: none;
   color: var(--danger);
   font-weight: 400;
   font-size: 0.95rem;
   text-decoration: underline;
+  white-space: nowrap;
 }
 
 .actions {
@@ -430,7 +503,7 @@ button.quiet {
 }
 
 .remove {
-  margin-top: 4px;
+  margin-top: 0;
 }
 
 .signout {
@@ -457,12 +530,18 @@ button.quiet {
 footer {
   max-width: 712px;
   margin: 0 auto;
-  padding: 18px 16px 40px;
+  padding: 18px max(16px, env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   border-top: 1px solid var(--line);
   color: var(--muted);
   font-size: 0.95rem;
 }
 
 footer p {
-  margin: 0 0 6px;
+  margin: 0 0 14px;
+}
+
+footer a {
+  display: inline-block;
+  margin: -12px 0;
+  padding: 12px 0;
 }

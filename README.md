@@ -3,9 +3,12 @@
 The website for Penn Oaks Campground: announcements, an events calendar, camp info, a buy/sell and
 lost-and-found board, a TV display, and the weather for Leeper, PA.
 
-- Live site: https://penn-oaks-campground.vercel.app
-- TV display: https://penn-oaks-campground.vercel.app/tv
-- Staff sign-in: https://penn-oaks-campground.vercel.app/admin
+- Live site: https://pennoaks.org
+- TV display: https://pennoaks.org/tv
+- Staff sign-in: https://pennoaks.org/admin
+
+On an iPhone, open the site in Safari, tap Share, then "Add to Home Screen" to get a Penn Oaks icon
+that opens the board full screen.
 
 ## How it is built
 
@@ -15,6 +18,7 @@ lost-and-found board, a TV display, and the weather for Leeper, PA.
 - Weather comes from the National Weather Service (api.weather.gov). It is free and needs no key.
 - The road-sign logo and site icon are stored as text parts in `assets/` and rebuilt by
   `scripts/assets.mjs` before each build.
+- The home screen icon is drawn at build time by `lib/brand-icon.tsx`.
 
 ## Settings kept in Vercel, not in this repository
 
