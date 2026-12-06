@@ -2,6 +2,7 @@ import { randomBytes } from 'crypto';
 import { cookies } from 'next/headers';
 import { adminEmails, BoardError, getBoard, mutate, validEmail, vrboLink, type Role } from '@/lib/board';
 import { checkLogin, clean, COOKIE, currentStaff, goTo, hashPassword, ipHash, OWNER, sameOrigin, sessionCookie } from '@/lib/auth';
+import { calendarLink } from '@/lib/bookings';
 import { sendMail } from '@/lib/mail';
 
 const SESSION = { ...COOKIE, maxAge: 30 * 86400 };
@@ -76,12 +77,16 @@ export async function POST(req: Request) {
     return goTo('/admin?saved=1');
   }
   if (action === 'rental-save') {
+    const typedCalendar = clean(f.get('calendar'), 600);
+    const calendar = calendarLink(typedCalendar);
+    if (typedCalendar && !calendar) return fail('calendar');
     const rental = {
       id: clean(f.get('id'), 20) || randomBytes(4).toString('hex'),
       title: clean(f.get('title'), 80),
       note: clean(f.get('note'), 80),
       body: clean(f.get('body'), 1500),
       url: vrboLink(clean(f.get('url'), 500)),
+      calendar: calendar || undefined,
     };
     if (!rental.title) return fail('missing');
     if (!rental.url) return fail('link');

@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import { getBoard, waiting, when, type Rental } from '@/lib/board';
 import { currentStaff, OWNER } from '@/lib/auth';
+import { getBookings } from '@/lib/bookings';
 import { mailReady } from '@/lib/mail';
+import { StaffBookings } from '@/components/bookings';
 import { Flash, PostItem, Remove, Shell, type Query } from '@/components/ui';
 
 export const metadata = { title: 'Manage the board', robots: { index: false } };
@@ -38,6 +40,22 @@ function RentalFields({ rental }: { rental?: Rental }) {
         <span>Details {optional}</span>
         <textarea name="body" rows={4} maxLength={1500} defaultValue={rental?.body} />
       </label>
+      <label>
+        <span>Vrbo calendar link {optional}</span>
+        <input
+          name="calendar"
+          maxLength={600}
+          defaultValue={rental?.calendar}
+          inputMode="url"
+          autoCapitalize="none"
+          autoCorrect="off"
+          placeholder="Paste the Export calendar link from Vrbo"
+        />
+      </label>
+      <p className="note">
+        With the link, this site shows the rental&apos;s booked dates. In Vrbo, open the listing, then Calendar, Settings,
+        Availability, Calendar sync, Connect calendars, Export calendar, Copy URL.
+      </p>
     </>
   );
 }
@@ -69,6 +87,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
   const admin = me.role === 'admin';
   const posts = [...board.posts].sort((a, b) => b.createdAt - a.createdAt);
   const held = waiting(board);
+  const bookings = await Promise.all(board.rentals.map((r) => getBookings(r.calendar)));
   // The people approval emails can go to: the owner sign-in and every admin account.
   const admins = [
     { id: OWNER.id, username: OWNER.username, email: board.settings.ownerEmail },
@@ -78,6 +97,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
     <Shell current="/admin">
       <h1>Manage the board</h1>
       <Flash q={q} />
+      {q.error === 'calendar' && (
+        <p className="flash flash-error" role="status">
+          That is not a Vrbo calendar link. In Vrbo, use Export calendar, copy the link it gives you, and paste it in.
+        </p>
+      )}
       <p>
         Signed in as <b>{me.username}</b> ({ROLES[me.role]}). Every post on the site now shows a Remove link for you, and you
         can post announcements from the <Link href="/announcements">Announcements</Link> page.
@@ -270,6 +294,18 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
         <RentalFields />
         <button type="submit">Add rental</button>
       </form>
+
+      <h2>Vrbo bookings</h2>
+      <p>Read from each rental&apos;s Vrbo calendar link and checked every 30 minutes. Visitors see the dates only.</p>
+      {board.rentals.length === 0 && <p className="empty">No rentals listed yet.</p>}
+      <div className="stays">
+        {board.rentals.map((r, i) => (
+          <div key={r.id}>
+            <h3>{r.title}</h3>
+            <StaffBookings list={bookings[i]} linked={Boolean(r.calendar)} />
+          </div>
+        ))}
+      </div>
 
       <h2>All posts</h2>
       {posts.length === 0 && <p className="empty">No posts yet.</p>}

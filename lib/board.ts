@@ -27,7 +27,8 @@ export type Post = {
 };
 export type InfoSection = { id: string; title: string; body: string };
 // A place to stay that is listed on Vrbo. Staff add these; visitors tap through to Vrbo to book.
-export type Rental = { id: string; title: string; note: string; body: string; url: string };
+// "calendar" is the host's private Vrbo calendar link; the site reads booked dates from it and never shows the link.
+export type Rental = { id: string; title: string; note: string; body: string; url: string; calendar?: string };
 export type Role = 'admin' | 'moderator';
 // Staff sign-in accounts. Only a salted hash of each password is stored.
 export type Account = { id: string; username: string; role: Role; salt: string; hash: string; createdAt: number; email?: string };
