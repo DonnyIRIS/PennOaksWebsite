@@ -6,6 +6,9 @@ lost-and-found board, a list of Vrbo rentals, a TV display, and the weather for 
 - Live site: https://pennoaks.org
 - TV display: https://pennoaks.org/tv
 - Vrbo rentals: https://pennoaks.org/rentals (staff add the listings from the admin page)
+- Buy & sell: a camper's post waits until staff approve it on the admin page. Campers give a site
+  number and a phone number, which show on the post. Admins with an email address on the admin page
+  get a message for each waiting post.
 - Staff sign-in: https://pennoaks.org/admin, also the "Admin login" tab in the top menu
 
 On an iPhone, open the site in Safari, tap Share, then "Add to Home Screen" to get a Penn Oaks icon
@@ -28,6 +31,8 @@ that opens the board full screen.
 | `ADMIN_PASSCODE` | Password for the `owner` sign-in on `/admin` (8 characters or more) |
 | `SESSION_SECRET` | Signs sign-in cookies and form tokens |
 | `BLOB_READ_WRITE_TOKEN` | Access to the Blob store that holds the board |
+| `RESEND_API_KEY` | Key for Resend (resend.com), which sends the approval emails. Without it no email goes out; posts still wait for approval |
+| `MAIL_FROM` | Optional. The sender of those emails. Default: `Penn Oaks Campground <board@pennoaks.org>` |
 
 ## Running it on your own computer
 
