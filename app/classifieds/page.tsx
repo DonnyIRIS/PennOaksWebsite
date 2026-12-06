@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { CATEGORIES, getBoard, visible } from '@/lib/board';
+import { CATEGORIES, getBoard, visible, waiting } from '@/lib/board';
 import { isStaff, myPosts } from '@/lib/auth';
 import { Compose, Flash, PostItem, Shell, type Query } from '@/components/ui';
 
@@ -10,6 +10,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
   const kind = typeof q.kind === 'string' && q.kind in CATEGORIES ? q.kind : '';
   const all = visible(board, 'classifieds');
   const posts = kind ? all.filter((p) => p.category === kind) : all;
+  // Posts waiting for approval show only to the person who posted them; staff review them on the admin page.
+  const held = waiting(board);
+  const myHeld = held.filter((p) => mine.has(p.id));
   return (
     <Shell current="/classifieds">
       <h1>Buy, sell, lost and found</h1>
@@ -25,6 +28,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
           </Link>
         ))}
       </p>
+      {staff && held.length > 0 && (
+        <p className="flash">
+          {held.length === 1 ? '1 post is' : held.length + ' posts are'} waiting for approval.{' '}
+          <Link href="/admin#waiting">Review</Link>
+        </p>
+      )}
+      {myHeld.map((p) => (
+        <PostItem key={p.id} post={p} back="/classifieds" canRemove />
+      ))}
       {posts.length === 0 && <p className="empty">Nothing here yet. Posts stay up for 45 days.</p>}
       {posts.map((p) => (
         <PostItem key={p.id} post={p} back="/classifieds" canRemove={staff || mine.has(p.id)} />

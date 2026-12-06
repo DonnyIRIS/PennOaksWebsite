@@ -330,6 +330,22 @@ p {
   color: #fff;
 }
 
+/* A post waiting for approval on the admin page, with its Approve and Reject controls. */
+.held {
+  padding-bottom: 14px;
+}
+
+.held .post {
+  padding-bottom: 8px;
+}
+
+.tag-wait {
+  margin-left: 6px;
+  border-color: var(--post);
+  border-style: dashed;
+  color: var(--post);
+}
+
 .chips {
   display: flex;
   flex-wrap: wrap;

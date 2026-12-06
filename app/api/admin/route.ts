@@ -1,7 +1,8 @@
 import { randomBytes } from 'crypto';
 import { cookies } from 'next/headers';
-import { BoardError, mutate, vrboLink, type Role } from '@/lib/board';
+import { adminEmails, BoardError, getBoard, mutate, validEmail, vrboLink, type Role } from '@/lib/board';
 import { checkLogin, clean, COOKIE, currentStaff, goTo, hashPassword, ipHash, OWNER, sameOrigin, sessionCookie } from '@/lib/auth';
+import { sendMail } from '@/lib/mail';
 
 const SESSION = { ...COOKIE, maxAge: 30 * 86400 };
 const fail = (code: string) => goTo('/admin?error=' + code);
@@ -56,6 +57,16 @@ export async function POST(req: Request) {
     return goTo('/admin?saved=1');
   }
 
+  // Admins and moderators both approve Buy & sell posts. Rejecting one is the ordinary remove.
+  if (action === 'post-approve') {
+    const id = clean(f.get('id'), 20);
+    await mutate((b) => {
+      const post = b.posts.find((p) => p.id === id);
+      if (post) delete post.pending;
+    });
+    return goTo('/admin?approved=1');
+  }
+
   // Admins and moderators both look after the Vrbo rentals list.
   if (action === 'rental-delete') {
     const id = clean(f.get('id'), 20);
@@ -97,6 +108,23 @@ export async function POST(req: Request) {
       b.settings.openAnnouncements = open;
     });
   }
+  // Where approval emails go. A blank address stops them for that person.
+  if (action === 'email-save') {
+    const id = clean(f.get('id'), 20);
+    const typed = clean(f.get('email'), 200);
+    const email = validEmail(typed);
+    if (typed && !email) return fail('email');
+    await mutate((b) => {
+      if (id === OWNER.id) b.settings.ownerEmail = email || undefined;
+      else b.accounts = b.accounts.map((a) => (a.id === id ? { ...a, email: email || undefined } : a));
+    });
+  }
+  if (action === 'email-test') {
+    const text = 'This is a test from the Penn Oaks Campground board. Approval emails will come to this address.';
+    const sent = await sendMail(adminEmails(await getBoard()), 'Test email from the Penn Oaks board', text);
+    if (sent !== 'sent') return fail(sent === 'off' ? 'mailoff' : sent === 'none' ? 'noemail' : 'mail');
+    return goTo('/admin?tested=1');
+  }
   if (action === 'info-save') {
     const id = clean(f.get('id'), 20) || randomBytes(4).toString('hex');
     const title = clean(f.get('title'), 60);
@@ -119,10 +147,13 @@ export async function POST(req: Request) {
     const asked = clean(f.get('role'), 12);
     const role: Role | undefined = asked === 'admin' || asked === 'moderator' ? asked : undefined;
     const secret = password(f.get('password'));
+    const typed = clean(f.get('email'), 200);
+    const email = validEmail(typed);
+    if (typed && !email) return fail('email');
     if (!/^[a-z0-9][a-z0-9._-]{2,23}$/.test(username) || username === OWNER.username) return fail('username');
     if (secret.length < 8) return fail('password');
     if (!role) return fail('missing');
-    const account = { id: randomBytes(4).toString('hex'), username, role, ...hashPassword(secret), createdAt: Date.now() };
+    const account = { id: randomBytes(4).toString('hex'), username, role, ...hashPassword(secret), createdAt: Date.now(), email: email || undefined };
     try {
       await mutate((b) => {
         if (b.accounts.some((a) => a.username === username)) throw new BoardError('taken');

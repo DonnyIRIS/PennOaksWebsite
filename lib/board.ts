@@ -21,18 +21,21 @@ export type Post = {
   date?: string;
   time?: string;
   place?: string;
+  // A camper's Buy & sell post waits, hidden, until staff approve it.
+  pending?: boolean;
 };
 export type InfoSection = { id: string; title: string; body: string };
 // A place to stay that is listed on Vrbo. Staff add these; visitors tap through to Vrbo to book.
 export type Rental = { id: string; title: string; note: string; body: string; url: string };
 export type Role = 'admin' | 'moderator';
 // Staff sign-in accounts. Only a salted hash of each password is stored.
-export type Account = { id: string; username: string; role: Role; salt: string; hash: string; createdAt: number };
+export type Account = { id: string; username: string; role: Role; salt: string; hash: string; createdAt: number; email?: string };
 export type Board = {
   posts: Post[];
   info: InfoSection[];
   rentals: Rental[];
-  settings: { openAnnouncements: boolean };
+  // ownerEmail is the address for the built-in "owner" sign-in, which has no account of its own.
+  settings: { openAnnouncements: boolean; ownerEmail?: string };
   accounts: Account[];
 };
 
@@ -125,8 +128,24 @@ export function addPost(post: Post, limits: boolean) {
       if (open.filter((p) => now - p.createdAt < DAY).length >= 120) throw new BoardError('busy');
     }
     b.posts.push(post);
+    return adminEmails(b);
   });
 }
+
+// An email address the way someone would type it, tidied up, or nothing if it does not look like one.
+export function validEmail(text: string) {
+  const email = text.trim().toLowerCase();
+  return email.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : '';
+}
+
+// Who hears about a post that needs approval: the owner and every admin account with an address.
+export function adminEmails(b: Board) {
+  const list = [b.settings.ownerEmail, ...b.accounts.filter((a) => a.role === 'admin').map((a) => a.email)];
+  return [...new Set(list.filter((e): e is string => Boolean(e)))];
+}
+
+// Posts waiting for approval, oldest first.
+export const waiting = (b: Board) => b.posts.filter((p) => p.pending).sort((x, y) => x.createdAt - y.createdAt);
 
 // Takes a Vrbo web address the way staff would paste it and returns a safe https link,
 // or nothing if it does not point at Vrbo.
@@ -144,7 +163,7 @@ export function vrboLink(text: string) {
 export const todayISO = () => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date());
 
 export function visible(board: Board, section: Section): Post[] {
-  const posts = board.posts.filter((p) => p.section === section);
+  const posts = board.posts.filter((p) => p.section === section && !p.pending);
   if (section === 'events') {
     const today = todayISO();
     const key = (p: Post) => (p.date || '') + (p.time || '99');

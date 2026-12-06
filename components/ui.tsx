@@ -52,9 +52,13 @@ const MESSAGES: Record<string, string> = {
   posted: 'Posted. It is on the board now.',
   removed: 'Removed from the board.',
   saved: 'Saved.',
+  pending: 'Sent to the campground for approval. It will show on the board once it is approved.',
+  approved: 'Approved. It is on the board now.',
+  tested: 'Test email sent. Check the inbox of each admin address.',
   retry: 'That did not go through. Wait a few seconds, then post it again.',
   missing: 'Some required fields were empty. Fill them in and post it again.',
   date: 'Pick a date that is today or later.',
+  phone: 'Enter a phone number with the area code, like 814-555-0100.',
   rate: 'You have posted several times in a short while. Try again in an hour.',
   busy: 'The board has taken a lot of posts today. Try again tomorrow.',
   closed: 'Only the campground can post announcements.',
@@ -71,10 +75,15 @@ const MESSAGES: Record<string, string> = {
   self: 'You cannot delete the account you are signed in with.',
   link: 'That is not a Vrbo web address. Copy the address of the listing from Vrbo and paste it in.',
   rentals: 'The board already lists 40 rentals. Delete one before adding another.',
+  email: 'That email address does not look right. Check it and save again.',
+  noemail: 'No admin has an email address yet. Add one under Approval emails first.',
+  mailoff: 'Email is not connected yet, so nothing was sent.',
+  mail: 'The email service did not take the message. Try again in a few minutes.',
 };
 
 export function Flash({ q }: { q: Query }) {
-  const key = q.posted ? 'posted' : q.removed ? 'removed' : q.saved ? 'saved' : typeof q.error === 'string' ? q.error : '';
+  const done = ['posted', 'pending', 'approved', 'tested', 'removed', 'saved'].find((k) => q[k]);
+  const key = done || (typeof q.error === 'string' ? q.error : '');
   if (!MESSAGES[key]) return null;
   return (
     <p className={q.error ? 'flash flash-error' : 'flash'} role="status">
@@ -83,13 +92,13 @@ export function Flash({ q }: { q: Query }) {
   );
 }
 
-export function Remove({ id, back }: { id: string; back: string }) {
+export function Remove({ id, back, label }: { id: string; back: string; label?: string }) {
   return (
     <form method="post" action="/api/remove" className="remove">
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="back" value={back} />
       <button type="submit" className="quiet">
-        Remove this post
+        {label || 'Remove this post'}
       </button>
     </form>
   );
@@ -99,6 +108,7 @@ export function PostItem({ post, back, canRemove }: { post: Post; back: string; 
   return (
     <article className="post" id={'p-' + post.id}>
       {post.category && <span className={'tag tag-' + post.category}>{CATEGORIES[post.category]}</span>}
+      {post.pending && <span className="tag tag-wait">Waiting for approval</span>}
       <h3>
         {post.title}
         {post.price && <span className="price">{post.price}</span>}
@@ -189,14 +199,28 @@ export function Compose({ section, label, open, staff }: { section: Section; lab
           <textarea name="body" rows={4} maxLength={1500} required={!event} />
         </label>
         {item && (
+          <label>
+            <span>Price {optional}</span>
+            <input name="price" maxLength={30} placeholder="$40" />
+          </label>
+        )}
+        {item && (
           <div className="pair">
             <label>
-              <span>Price {optional}</span>
-              <input name="price" maxLength={30} placeholder="$40" />
+              <span>Site number {staff && optional}</span>
+              <input name="site" required={!staff} maxLength={10} placeholder="12" />
             </label>
             <label>
-              <span>How to reach you {optional}</span>
-              <input name="contact" maxLength={80} placeholder="Site number or phone" />
+              <span>Phone {staff && optional}</span>
+              <input
+                type="tel"
+                name="phone"
+                required={!staff}
+                minLength={staff ? undefined : 10}
+                maxLength={20}
+                autoComplete="tel"
+                placeholder="814-555-0100"
+              />
             </label>
           </div>
         )}
@@ -207,10 +231,13 @@ export function Compose({ section, label, open, staff }: { section: Section; lab
             required={!staff}
             maxLength={40}
             autoComplete="name"
-            placeholder={staff ? 'Penn Oaks Campground' : 'First name and site number'}
+            placeholder={staff ? 'Penn Oaks Campground' : item ? 'First name' : 'First name and site number'}
           />
         </label>
-        <p className="note">Anyone with this web address can read what you post.</p>
+        <p className="note">
+          {item && !staff && 'The campground checks each post before it goes up. Your site number and phone show on it. '}
+          Anyone with this web address can read what you post.
+        </p>
         <button type="submit">{label}</button>
       </form>
     </details>

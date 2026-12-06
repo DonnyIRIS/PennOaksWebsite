@@ -1,7 +1,8 @@
 import Link from 'next/link';
-import { getBoard, when, type Rental } from '@/lib/board';
+import { getBoard, waiting, when, type Rental } from '@/lib/board';
 import { currentStaff, OWNER } from '@/lib/auth';
-import { Flash, Remove, Shell, type Query } from '@/components/ui';
+import { mailReady } from '@/lib/mail';
+import { Flash, PostItem, Remove, Shell, type Query } from '@/components/ui';
 
 export const metadata = { title: 'Manage the board', robots: { index: false } };
 
@@ -67,6 +68,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
   const board = await getBoard();
   const admin = me.role === 'admin';
   const posts = [...board.posts].sort((a, b) => b.createdAt - a.createdAt);
+  const held = waiting(board);
+  // The people approval emails can go to: the owner sign-in and every admin account.
+  const admins = [
+    { id: OWNER.id, username: OWNER.username, email: board.settings.ownerEmail },
+    ...board.accounts.filter((a) => a.role === 'admin'),
+  ];
   return (
     <Shell current="/admin">
       <h1>Manage the board</h1>
@@ -75,6 +82,23 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
         Signed in as <b>{me.username}</b> ({ROLES[me.role]}). Every post on the site now shows a Remove link for you, and you
         can post announcements from the <Link href="/announcements">Announcements</Link> page.
       </p>
+
+      <h2 id="waiting">Waiting for approval</h2>
+      <p>Buy &amp; sell posts from campers stay hidden until you approve them here.</p>
+      {held.length === 0 && <p className="empty">Nothing is waiting.</p>}
+      {held.map((p) => (
+        <div key={p.id} className="held">
+          <PostItem post={p} back="/admin" />
+          <div className="actions">
+            <form method="post" action="/api/admin">
+              <input type="hidden" name="action" value="post-approve" />
+              <input type="hidden" name="id" value={p.id} />
+              <button type="submit">Approve</button>
+            </form>
+            <Remove id={p.id} back="/admin" label="Reject and delete" />
+          </div>
+        </div>
+      ))}
 
       {admin && (
         <>
@@ -124,7 +148,55 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
                 <option value="admin">Admin</option>
               </select>
             </label>
+            <label>
+              <span>Email {optional}</span>
+              <input
+                type="email"
+                name="email"
+                maxLength={120}
+                autoComplete="off"
+                autoCapitalize="none"
+                autoCorrect="off"
+                placeholder="Admins get approval emails here"
+              />
+            </label>
             <button type="submit">Add account</button>
+          </form>
+
+          <h2>Approval emails</h2>
+          <p>
+            When a camper posts in Buy &amp; sell, an email goes to every admin with an address here. Clear an address and save
+            to stop the emails for that person.
+          </p>
+          {!mailReady() && (
+            <p className="flash flash-error">
+              Email is not connected yet, so no messages go out. Posts still wait under Waiting for approval.
+            </p>
+          )}
+          {admins.map((a) => (
+            <form key={a.id} method="post" action="/api/admin" className="panel">
+              <input type="hidden" name="action" value="email-save" />
+              <input type="hidden" name="id" value={a.id} />
+              <label>
+                Email for {a.username}
+                <input
+                  type="email"
+                  name="email"
+                  maxLength={120}
+                  defaultValue={a.email}
+                  autoComplete="off"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  placeholder="name@example.com"
+                />
+              </label>
+              <button type="submit">Save email</button>
+            </form>
+          ))}
+          <form method="post" action="/api/admin" className="panel">
+            <input type="hidden" name="action" value="email-test" />
+            <p className="note">Sends a short test message to every address above, so you can check that email is working.</p>
+            <button type="submit">Send a test email</button>
           </form>
 
           <h2>Who can post announcements</h2>
@@ -208,6 +280,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
               <b>{p.title}</b>
               <br />
               {p.section}, {p.byAdmin ? 'staff' : p.name}, {when(p.createdAt)}
+              {p.pending && ', waiting for approval'}
             </span>
             <Remove id={p.id} back="/admin" />
           </li>
