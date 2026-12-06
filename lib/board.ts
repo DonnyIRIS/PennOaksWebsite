@@ -35,7 +35,7 @@ export type Board = {
   info: InfoSection[];
   rentals: Rental[];
   // ownerEmail is the address for the built-in "owner" sign-in, which has no account of its own.
-  settings: { openAnnouncements: boolean; ownerEmail?: string; poBoxAdded?: boolean };
+  settings: { openAnnouncements: boolean; ownerEmail?: string; poBoxAdded?: boolean; townAdded?: boolean };
   accounts: Account[];
 };
 
@@ -49,7 +49,13 @@ const NL = String.fromCharCode(10);
 
 const seed = (): Board => ({
   posts: [],
-  info: [{ id: 'contact', title: 'Contact', body: ['Penn Oaks Campground', 'P.O. Box 88', 'Seasonal campsites', 'Phone: 814-744-3621'].join(NL) }],
+  info: [
+    {
+      id: 'contact',
+      title: 'Contact',
+      body: ['Penn Oaks Campground', 'P.O. Box 88', 'Leeper, PA 16233', 'Seasonal campsites', 'Phone: 814-744-3621'].join(NL),
+    },
+  ],
   rentals: [],
   settings: { openAnnouncements: false },
   accounts: [],
@@ -68,25 +74,31 @@ async function read(): Promise<{ board: Board; etag?: string }> {
     text = await fs.readFile(FILE, 'utf8').catch(() => undefined);
   }
   if (!text) return { board: seed() };
-  return { board: addPoBox({ ...seed(), ...(JSON.parse(text) as Partial<Board>) }), etag };
+  return { board: fixContact({ ...seed(), ...(JSON.parse(text) as Partial<Board>) }), etag };
 }
 
-// One-time fix from December 2026: put "P.O. Box 88" into the saved Contact section, under the
-// campground's name. The flag is saved with the next change to the board, so after that the
-// section is whatever staff type on the admin page, even if they take the line out again.
-function addPoBox(b: Board) {
-  if (b.settings.poBoxAdded) return b;
+// One-time fixes from December 2026: put the mailing address into the saved Contact section,
+// "P.O. Box 88" under the campground's name and "Leeper, PA 16233" under that. The flags are
+// saved with the next change to the board, so after that the section is whatever staff type
+// on the admin page, even if they take the lines out again.
+function fixContact(b: Board) {
+  const { poBoxAdded, townAdded } = b.settings;
+  if (poBoxAdded && townAdded) return b;
   const contact = b.info.find((s) => s.id === 'contact');
-  if (contact && !contact.body.includes('Box 88')) {
+  if (contact) {
     const lines = contact.body.split(NL);
-    lines.splice(lines.findIndex((l) => l.trim() === 'Penn Oaks Campground') + 1 || lines.length, 0, 'P.O. Box 88');
+    if (!poBoxAdded && !contact.body.includes('Box 88')) {
+      lines.splice(lines.findIndex((l) => l.trim() === 'Penn Oaks Campground') + 1 || lines.length, 0, 'P.O. Box 88');
+    }
+    const box = lines.findIndex((l) => l.includes('Box 88'));
+    if (box >= 0 && !contact.body.includes('16233')) lines.splice(box + 1, 0, 'Leeper, PA 16233');
     contact.body = lines.join(NL);
   }
-  b.settings = { ...b.settings, poBoxAdded: true };
+  b.settings = { ...b.settings, poBoxAdded: true, townAdded: true };
   return b;
 }
 
-export const getBoard = unstable_cache(async () => (await read()).board, ['penn-oaks-board-3'], {
+export const getBoard = unstable_cache(async () => (await read()).board, ['penn-oaks-board-4'], {
   tags: ['board'],
   revalidate: 900,
 });

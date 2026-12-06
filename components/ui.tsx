@@ -38,7 +38,8 @@ export function Shell({ current, home, children }: { current?: string; home?: bo
       <main>{children}</main>
       <footer>
         <p>
-          Penn Oaks Campground, seasonal campsites, P.O. Box 88. Call <a href="tel:814-744-3621">814-744-3621</a>.
+          Penn Oaks Campground, seasonal campsites, P.O. Box 88, Leeper, PA 16233. Call{' '}
+          <a href="tel:814-744-3621">814-744-3621</a>.
         </p>
         <p>
           <Link href="/admin">Manage the board</Link>
