@@ -124,6 +124,19 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
         </div>
       ))}
 
+      <h2>TV board</h2>
+      <p>
+        The big-screen version of the board: announcements, events, Buy &amp; sell and the weather. It refreshes itself, so it
+        can stay open on a TV all day.
+      </p>
+      <a className="button" href="/tv" target="_blank" rel="noopener">
+        Open the TV board
+      </a>
+      <label className="tv-link">
+        Address to type into the TV&apos;s browser
+        <input readOnly value="https://pennoaks.org/tv" />
+      </label>
+
       {admin && (
         <>
           <h2>Accounts</h2>
