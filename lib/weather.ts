@@ -4,7 +4,7 @@ import { unstable_cache } from 'next/cache';
 // The service is free and needs no key; it only asks that requests say who is calling.
 const POINT = '41.3703,-79.3048';
 const TZ = 'America/New_York';
-const HEADERS = { 'User-Agent': 'penn-oaks-campground.vercel.app (campground bulletin board)', Accept: 'application/geo+json' };
+const HEADERS = { 'User-Agent': 'pennoakscamp.org (campground bulletin board)', Accept: 'application/geo+json' };
 
 export const FORECAST_LINK = 'https://forecast.weather.gov/MapClick.php?lat=41.3703&lon=-79.3048';
 

@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic';
 const FALLBACK = 'setInterval(function(){if(!window.tvLive&&navigator.onLine!==false)location.reload()},300000)';
 
 export default async function Page() {
-  const host = (await headers()).get('host') || 'penn-oaks-campground.vercel.app';
+  const host = (await headers()).get('host') || 'pennoakscamp.org';
   const qr = await QRCode.toString('https://' + host + '/', { type: 'svg', margin: 0, errorCorrectionLevel: 'M' });
   const [board, weather] = await Promise.all([getBoard(), getWeather()]);
   return (

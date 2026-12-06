@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getBoard, waiting, when, type Rental } from '@/lib/board';
 import { currentStaff, OWNER } from '@/lib/auth';
+import { SITE } from '@/lib/contact';
 import { getBookings } from '@/lib/bookings';
 import { mailReady } from '@/lib/mail';
 import { StaffBookings } from '@/components/bookings';
@@ -134,7 +135,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
       </a>
       <label className="tv-link">
         Address to type into the TV&apos;s browser
-        <input readOnly value="https://pennoaks.org/tv" />
+        <input readOnly value={SITE + '/tv'} />
       </label>
 
       {admin && (

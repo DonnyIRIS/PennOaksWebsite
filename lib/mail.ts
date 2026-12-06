@@ -1,10 +1,11 @@
 import { CATEGORIES, type Post } from '@/lib/board';
+import { SITE } from '@/lib/contact';
 
 // Email goes out through Resend (resend.com). RESEND_API_KEY comes from the Resend
 // integration on Vercel; MAIL_FROM must be an address on a domain verified there.
 const API = process.env.RESEND_API_URL || 'https://api.resend.com/emails';
-const FROM = process.env.MAIL_FROM || 'Penn Oaks Campground <board@pennoaks.org>';
-const ADMIN_PAGE = 'https://pennoaks.org/admin';
+const FROM = process.env.MAIL_FROM || 'Penn Oaks Campground <board@pennoakscamp.org>';
+const ADMIN_PAGE = SITE + '/admin';
 const NL = String.fromCharCode(10);
 
 export const mailReady = () => Boolean(process.env.RESEND_API_KEY);
