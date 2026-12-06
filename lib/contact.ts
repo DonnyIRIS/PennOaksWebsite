@@ -2,7 +2,7 @@ import type { Board } from '@/lib/board';
 
 const NL = String.fromCharCode(10);
 
-// The site's own address. The old one, pennoaks.org, forwards here (see next.config.mjs).
+// The site's own address. The old one, pennoaks.org, is switched off (see next.config.mjs).
 export const SITE = 'https://pennoakscamp.org';
 
 // The campground's mailing address and phone, as the footer of every page shows them.

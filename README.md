@@ -3,8 +3,8 @@
 The website for Penn Oaks Campground: announcements, an events calendar, camp info, a buy/sell and
 lost-and-found board, a list of Vrbo rentals, a TV display, and the weather for Leeper, PA.
 
-- Live site: https://pennoakscamp.org (moved from pennoaks.org in December 2026; the old address
-  forwards to the new one, see `next.config.mjs`)
+- Live site: https://pennoakscamp.org (moved from pennoaks.org in December 2026; the old address is
+  switched off and answers "no longer in use", see `next.config.mjs`)
 - TV display: https://pennoakscamp.org/tv
 - Vrbo rentals: https://pennoakscamp.org/rentals (staff add the listings from the admin page)
 - Buy & sell: a camper's post waits until staff approve it on the admin page. Campers give a site
