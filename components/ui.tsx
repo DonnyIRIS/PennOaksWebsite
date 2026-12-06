@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { CATEGORIES, clock, dayParts, todayISO, when, type Post, type Section } from '@/lib/board';
 import { formToken } from '@/lib/auth';
+import { ADDRESS, PHONE } from '@/lib/contact';
 
 export type Query = Record<string, string | string[] | undefined>;
 
@@ -38,8 +39,7 @@ export function Shell({ current, home, children }: { current?: string; home?: bo
       <main>{children}</main>
       <footer>
         <p>
-          Penn Oaks Campground, seasonal campsites, P.O. Box 88, Leeper, PA 16233. Call{' '}
-          <a href="tel:814-744-3621">814-744-3621</a>.
+          {ADDRESS}. Call <a href={'tel:' + PHONE}>{PHONE}</a>.
         </p>
         <p>
           <Link href="/admin">Manage the board</Link>

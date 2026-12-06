@@ -2,6 +2,7 @@ import { unstable_cache, revalidateTag } from 'next/cache';
 import { get, put } from '@vercel/blob';
 import { promises as fs } from 'fs';
 import path from 'path';
+import { CONTACT, fixContact } from '@/lib/contact';
 
 export type Section = 'announcements' | 'events' | 'classifieds';
 export const CATEGORIES = { 'for-sale': 'For sale', wanted: 'Wanted', free: 'Free', lost: 'Lost', found: 'Found' } as const;
@@ -35,7 +36,8 @@ export type Board = {
   info: InfoSection[];
   rentals: Rental[];
   // ownerEmail is the address for the built-in "owner" sign-in, which has no account of its own.
-  settings: { openAnnouncements: boolean; ownerEmail?: string; poBoxAdded?: boolean; townAdded?: boolean };
+  // contactFix (and the two older flags) record the one-time Contact fixes in lib/contact.ts.
+  settings: { openAnnouncements: boolean; ownerEmail?: string; poBoxAdded?: boolean; townAdded?: boolean; contactFix?: number };
   accounts: Account[];
 };
 
@@ -45,17 +47,10 @@ const FILE = path.join(process.cwd(), '.data', KEY);
 const onBlob = Boolean(process.env.VERCEL || process.env.BLOB_READ_WRITE_TOKEN);
 const DAY = 864e5;
 const TZ = 'America/New_York';
-const NL = String.fromCharCode(10);
 
 const seed = (): Board => ({
   posts: [],
-  info: [
-    {
-      id: 'contact',
-      title: 'Contact',
-      body: ['Penn Oaks Campground', 'P.O. Box 88', 'Leeper, PA 16233', 'Seasonal campsites', 'Phone: 814-744-3621'].join(NL),
-    },
-  ],
+  info: [{ id: 'contact', title: 'Contact', body: CONTACT }],
   rentals: [],
   settings: { openAnnouncements: false },
   accounts: [],
@@ -77,28 +72,7 @@ async function read(): Promise<{ board: Board; etag?: string }> {
   return { board: fixContact({ ...seed(), ...(JSON.parse(text) as Partial<Board>) }), etag };
 }
 
-// One-time fixes from December 2026: put the mailing address into the saved Contact section,
-// "P.O. Box 88" under the campground's name and "Leeper, PA 16233" under that. The flags are
-// saved with the next change to the board, so after that the section is whatever staff type
-// on the admin page, even if they take the lines out again.
-function fixContact(b: Board) {
-  const { poBoxAdded, townAdded } = b.settings;
-  if (poBoxAdded && townAdded) return b;
-  const contact = b.info.find((s) => s.id === 'contact');
-  if (contact) {
-    const lines = contact.body.split(NL);
-    if (!poBoxAdded && !contact.body.includes('Box 88')) {
-      lines.splice(lines.findIndex((l) => l.trim() === 'Penn Oaks Campground') + 1 || lines.length, 0, 'P.O. Box 88');
-    }
-    const box = lines.findIndex((l) => l.includes('Box 88'));
-    if (box >= 0 && !contact.body.includes('16233')) lines.splice(box + 1, 0, 'Leeper, PA 16233');
-    contact.body = lines.join(NL);
-  }
-  b.settings = { ...b.settings, poBoxAdded: true, townAdded: true };
-  return b;
-}
-
-export const getBoard = unstable_cache(async () => (await read()).board, ['penn-oaks-board-4'], {
+export const getBoard = unstable_cache(async () => (await read()).board, ['penn-oaks-board-5'], {
   tags: ['board'],
   revalidate: 900,
 });
