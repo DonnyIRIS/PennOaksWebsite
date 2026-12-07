@@ -133,6 +133,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
       <a className="button" href="/tv" target="_blank" rel="noopener">
         Open the TV board
       </a>
+      <p className="tv-link">
+        <a href="/tv?test=20" target="_blank" rel="noopener">
+          Open it with 20 test announcements
+        </a>{' '}
+        to see a full column scroll. The test posts show only on that screen and are not saved.
+      </p>
       <label className="tv-link">
         Address to type into the TV&apos;s browser
         <input readOnly value={SITE + '/tv'} />

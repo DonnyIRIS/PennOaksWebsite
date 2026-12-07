@@ -63,7 +63,7 @@ function Column<T extends { id: string }>(props: {
   );
 }
 
-export function TvBoard({ initial, address, qr }: { initial: TvData; address: string; qr: string }) {
+export function TvBoard({ initial, address, qr, test }: { initial: TvData; address: string; qr: string; test?: number }) {
   const [data, setData] = useState(initial);
   const [now, setNow] = useState<Date | null>(null);
   const [offline, setOffline] = useState(false);
@@ -74,7 +74,7 @@ export function TvBoard({ initial, address, qr }: { initial: TvData; address: st
     // A failed check keeps the last posts on screen and tries again, so a network drop never blanks the TV.
     const check = async () => {
       try {
-        const res = await fetch('/api/tv', { cache: 'no-store' });
+        const res = await fetch(test ? '/api/tv?test=' + test : '/api/tv', { cache: 'no-store' });
         if (!res.ok) throw new Error('status ' + res.status);
         const next: TvData = await res.json();
         if (next.version !== initial.version) return window.location.reload();
@@ -102,7 +102,7 @@ export function TvBoard({ initial, address, qr }: { initial: TvData; address: st
       timers.forEach(clearInterval);
       document.removeEventListener('visibilitychange', stayAwake);
     };
-  }, [initial.version]);
+  }, [initial.version, test]);
 
   const weather = data.weather && (!now || now.getTime() - data.weather.at < STALE) ? data.weather : null;
 
@@ -174,7 +174,8 @@ export function TvBoard({ initial, address, qr }: { initial: TvData; address: st
           <b>{address}</b>
         </p>
         {offline && <p className="tv-offline">No connection. Showing the last posts received.</p>}
-        {weather && !offline && (
+        {Boolean(test) && !offline && <p className="tv-offline">Test announcements showing. They are not saved.</p>}
+        {weather && !offline && !test && (
           <div className="tv-forecast">
             {weather.next.slice(0, 3).map((p) => (
               <p key={p.name}>

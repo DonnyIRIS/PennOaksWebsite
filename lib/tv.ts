@@ -43,3 +43,27 @@ export function tvData(board: Board, weather: Weather | null): TvData {
       })),
   };
 }
+
+// For trying out the TV screen: the address /tv?test=20 shows that many made-up announcements
+// in place of the real ones. Nothing is saved and the rest of the site is not affected.
+const SAMPLES = [
+  'Short one.',
+  'A middle-sized announcement, about the length of a reminder from the office. It runs to a second line.',
+  'A long announcement, to see how a full one looks on the screen. It keeps going for several lines, the way a notice about a water shut-off or a change to quiet hours might, with the details people need.',
+];
+
+export const testCount = (value: string | string[] | null | undefined) => {
+  const n = Math.floor(Number(Array.isArray(value) ? value[0] : value));
+  return n >= 1 ? Math.min(n, 40) : 0;
+};
+
+export function withTestPosts(data: TvData, count: number): TvData {
+  if (!count) return data;
+  const announcements = Array.from({ length: count }, (_, i) => ({
+    id: 'test-' + (i + 1),
+    title: 'Test announcement ' + (i + 1) + ' of ' + count,
+    body: SAMPLES[i % SAMPLES.length],
+    meta: 'Test post, not saved',
+  }));
+  return { ...data, announcements };
+}
