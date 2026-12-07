@@ -66,6 +66,8 @@
 }
 
 .tv-col {
+  display: flex;
+  flex-direction: column;
   min-height: 0;
   overflow: hidden;
 }
@@ -84,18 +86,30 @@
   font: 400 0.5em var(--text);
 }
 
-.tv-list {
-  animation: tv-in 0.5s ease-out;
+/* The window a column's posts show through. When they do not all fit, the track holds the list
+   twice and slides up by exactly one list, so it loops without a jump. */
+.tv-view {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
 
-@keyframes tv-in {
-  from {
-    opacity: 0;
+.tv-rolling {
+  /* The time for one pass is set on the element from the list's height. It waits four seconds
+     first, so the top of the list can be read before it starts to move. */
+  animation: tv-roll linear infinite;
+  animation-delay: 4s;
+  will-change: transform;
+}
+
+@keyframes tv-roll {
+  to {
+    transform: translateY(-50%);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tv-list {
+  .tv-rolling {
     animation: none;
   }
 }
