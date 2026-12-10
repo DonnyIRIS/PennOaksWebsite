@@ -40,7 +40,15 @@ export type Board = {
   rentals: Rental[];
   // ownerEmail is the address for the built-in "owner" sign-in, which has no account of its own.
   // contactFix (and the two older flags) record the one-time Contact fixes in lib/contact.ts.
-  settings: { openAnnouncements: boolean; ownerEmail?: string; poBoxAdded?: boolean; townAdded?: boolean; contactFix?: number };
+  settings: {
+    openAnnouncements: boolean;
+    ownerEmail?: string;
+    poBoxAdded?: boolean;
+    townAdded?: boolean;
+    contactFix?: number;
+    // The camp Wi-Fi, shown on the TV board as a code phones can scan to join. A blank password means an open network.
+    wifi?: { name: string; password: string };
+  };
   accounts: Account[];
 };
 

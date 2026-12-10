@@ -145,6 +145,26 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
       </label>
 
       {admin && (
+        <form method="post" action="/api/admin" className="panel">
+          <input type="hidden" name="action" value="wifi-save" />
+          <p className="note">
+            <b>Wi-Fi code on the TV board.</b> Type the camp Wi-Fi name and password exactly as they are, capitals included. The
+            TV board then shows a code that phones scan to join. Anyone who can see the TV board, on the TV or at its web
+            address, can scan it. Clear the name and save to take the code off.
+          </p>
+          <label>
+            Wi-Fi name
+            <input name="name" maxLength={32} defaultValue={board.settings.wifi?.name} autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
+          </label>
+          <label>
+            <span>Wi-Fi password {optional}</span>
+            <input name="password" maxLength={63} defaultValue={board.settings.wifi?.password} autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
+          </label>
+          <button type="submit">Save Wi-Fi</button>
+        </form>
+      )}
+
+      {admin && (
         <>
           <h2>Accounts</h2>
           <p>Admins can do everything on this page. Moderators can remove posts and post announcements.</p>

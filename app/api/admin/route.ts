@@ -113,6 +113,15 @@ export async function POST(req: Request) {
       b.settings.openAnnouncements = open;
     });
   }
+  // The camp Wi-Fi for the scan-to-join code on the TV board. A blank name takes the code off the screen.
+  if (action === 'wifi-save') {
+    const name = clean(f.get('name'), 40);
+    const password = String(f.get('password') ?? '').split(/[\r\n]/).join('').trim();
+    if (name.length > 32 || (password && (password.length < 8 || password.length > 63))) return fail('wifi');
+    await mutate((b) => {
+      b.settings.wifi = name ? { name, password } : undefined;
+    });
+  }
   // Where approval emails go. A blank address stops them for that person.
   if (action === 'email-save') {
     const id = clean(f.get('id'), 20);

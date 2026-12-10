@@ -9,5 +9,5 @@ export const dynamic = 'force-dynamic';
 export async function GET(req: Request) {
   const test = testCount(new URL(req.url).searchParams.get('test'));
   const [board, weather] = await Promise.all([getBoard(), getWeather()]);
-  return Response.json(withTestPosts(tvData(board, weather), test), { headers: { 'Cache-Control': 'no-store' } });
+  return Response.json(withTestPosts(await tvData(board, weather), test), { headers: { 'Cache-Control': 'no-store' } });
 }

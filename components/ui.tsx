@@ -80,6 +80,7 @@ const MESSAGES: Record<string, string> = {
   noemail: 'No admin has an email address yet. Add one under Approval emails first.',
   mailoff: 'Email is not connected yet, so nothing was sent.',
   mail: 'The email service did not take the message. Try again in a few minutes.',
+  wifi: 'A Wi-Fi name can be up to 32 characters, and a Wi-Fi password is 8 to 63 characters. Check both and save again.',
 };
 
 export function Flash({ q }: { q: Query }) {

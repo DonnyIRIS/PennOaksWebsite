@@ -1,3 +1,4 @@
+import QRCode from 'qrcode';
 import { CATEGORIES, clock, dayParts, visible, when, type Board } from '@/lib/board';
 import type { Weather } from '@/lib/weather';
 
@@ -7,13 +8,28 @@ export type TvData = {
   events: { id: string; month: string; day: string; title: string; where: string }[];
   items: { id: string; kind: string; label: string; title: string; price: string; body: string; contact: string }[];
   weather: Weather | null;
+  // The camp Wi-Fi name and a scan-to-join code (an SVG picture), when an admin has entered them.
+  wifi: { name: string; qr: string } | null;
 };
+
+// The text a phone's camera understands as "join this Wi-Fi". Special characters get a backslash.
+const esc = (text: string) => text.replace(/([\\;,:"])/g, '\\$1');
+export const wifiText = (name: string, password: string) =>
+  'WIFI:T:' + (password ? 'WPA' : 'nopass') + ';S:' + esc(name) + ';' + (password ? 'P:' + esc(password) + ';' : '') + ';';
+
+async function wifiCode(board: Board): Promise<TvData['wifi']> {
+  const wifi = board.settings.wifi;
+  if (!wifi?.name) return null;
+  const qr = await QRCode.toString(wifiText(wifi.name, wifi.password), { type: 'svg', margin: 0, errorCorrectionLevel: 'M' });
+  return { name: wifi.name, qr };
+}
 
 // Everything the TV screen shows, already formatted for display. Only public post
 // details go in here: no network hashes and no staff accounts.
-export function tvData(board: Board, weather: Weather | null): TvData {
+export async function tvData(board: Board, weather: Weather | null): Promise<TvData> {
   return {
     weather,
+    wifi: await wifiCode(board),
     // Changes with every deployment, so a TV left running reloads itself after an update.
     version: process.env.VERCEL_DEPLOYMENT_ID || process.env.VERCEL_URL || 'local',
     announcements: visible(board, 'announcements')

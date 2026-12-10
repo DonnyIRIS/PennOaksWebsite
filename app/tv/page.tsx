@@ -21,7 +21,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
   const [board, weather] = await Promise.all([getBoard(), getWeather()]);
   return (
     <>
-      <TvBoard initial={withTestPosts(tvData(board, weather), test)} address={host} qr={qr} test={test} />
+      <TvBoard initial={withTestPosts(await tvData(board, weather), test)} address={host} qr={qr} test={test} />
       <script dangerouslySetInnerHTML={{ __html: FALLBACK }} />
     </>
   );

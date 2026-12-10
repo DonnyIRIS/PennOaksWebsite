@@ -211,6 +211,7 @@
 }
 
 .tv-qr {
+  flex: none;
   width: 4.2em;
   height: 4.2em;
   padding: 0.3em;
@@ -228,6 +229,18 @@
   display: block;
   color: var(--gold);
   font: 700 1.5em/1.2 var(--display);
+}
+
+/* The Wi-Fi line stays on one line each; a very long network name is cut short with "...". */
+.tv-wifi {
+  flex: none;
+  max-width: 17em;
+  white-space: nowrap;
+}
+
+.tv-wifi b {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .tv .tv-offline {

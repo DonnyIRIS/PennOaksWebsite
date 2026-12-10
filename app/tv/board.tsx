@@ -173,6 +173,15 @@ export function TvBoard({ initial, address, qr, test }: { initial: TvData; addre
           Scan to add an event or post an item from your phone
           <b>{address}</b>
         </p>
+        {data.wifi && (
+          <>
+            <div className="tv-qr" dangerouslySetInnerHTML={{ __html: data.wifi.qr }} />
+            <p className="tv-wifi">
+              Scan to join the Wi‑Fi
+              <b>{data.wifi.name}</b>
+            </p>
+          </>
+        )}
         {offline && <p className="tv-offline">No connection. Showing the last posts received.</p>}
         {Boolean(test) && !offline && <p className="tv-offline">Test announcements showing. They are not saved.</p>}
         {weather && !offline && !test && (
