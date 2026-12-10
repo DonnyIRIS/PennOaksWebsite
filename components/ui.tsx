@@ -116,7 +116,8 @@ export function PostItem({ post, back, canRemove }: { post: Post; back: string; 
       </h3>
       {post.body && <p className="body">{post.body}</p>}
       <p className="meta">
-        {post.byAdmin ? 'Penn Oaks Campground' : post.name}, {when(post.createdAt)}
+        {post.byAdmin ? 'Penn Oaks Campground' : post.name}
+        {!post.byAdmin && post.lot && ', Lot ' + post.lot}, {when(post.createdAt)}
         {post.contact && <span className="contact">Reach me: {post.contact}</span>}
       </p>
       {canRemove && <Remove id={post.id} back={back} />}
@@ -225,6 +226,12 @@ export function Compose({ section, label, open, staff }: { section: Section; lab
             </label>
           </div>
         )}
+        {!event && !item && !staff && (
+          <label>
+            Lot number
+            <input name="lot" required maxLength={10} placeholder="12" />
+          </label>
+        )}
         <label>
           Your name
           <input
@@ -232,11 +239,12 @@ export function Compose({ section, label, open, staff }: { section: Section; lab
             required={!staff}
             maxLength={40}
             autoComplete="name"
-            placeholder={staff ? 'Penn Oaks Campground' : item ? 'First name' : 'First name and site number'}
+            placeholder={staff ? 'Penn Oaks Campground' : event ? 'First name and site number' : 'First name'}
           />
         </label>
         <p className="note">
           {item && !staff && 'The campground checks each post before it goes up. Your site number and phone show on it. '}
+          {!event && !item && !staff && 'Your lot number shows on your post. '}
           Anyone with this web address can read what you post.
         </p>
         <button type="submit">{label}</button>

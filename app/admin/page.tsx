@@ -335,7 +335,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
             <span>
               <b>{p.title}</b>
               <br />
-              {p.section}, {p.byAdmin ? 'staff' : p.name}, {when(p.createdAt)}
+              {p.section}, {p.byAdmin ? 'staff' : p.name}
+              {!p.byAdmin && p.lot && ', Lot ' + p.lot}, {when(p.createdAt)}
               {p.pending && ', waiting for approval'}
             </span>
             <Remove id={p.id} back="/admin" />

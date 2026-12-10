@@ -19,6 +19,8 @@ export type Post = {
   category?: Category;
   price?: string;
   contact?: string;
+  // The camper's lot number on an announcement. It shows next to their name.
+  lot?: string;
   date?: string;
   time?: string;
   place?: string;
