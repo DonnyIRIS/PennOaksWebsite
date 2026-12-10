@@ -63,10 +63,12 @@ async function read(): Promise<{ board: Board; etag?: string }> {
   let text: string | undefined;
   let etag: string | undefined;
   if (onBlob) {
-    const res = await get(KEY, { access: 'private', useCache: false });
+    // Ask for the file uncompressed. Once it passed about 1 KB the store began compressing it on the
+    // way out and marking its version tag "W/...", which the save check then refused every time.
+    const res = await get(KEY, { access: 'private', useCache: false, headers: { 'accept-encoding': 'identity' } });
     if (res?.stream) {
       text = await new Response(res.stream).text();
-      etag = res.blob.etag;
+      etag = res.blob.etag.replace(/^W\//, '');
     }
   } else {
     text = await fs.readFile(FILE, 'utf8').catch(() => undefined);
