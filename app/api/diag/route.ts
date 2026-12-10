@@ -1,5 +1,6 @@
 // Temporary, read-only check of why saving the board fails. Never runs on the live site.
 import { get, head } from '@vercel/blob';
+import { mutate } from '@/lib/board';
 
 export const dynamic = 'force-dynamic';
 const KEY = 'board.json';
@@ -25,9 +26,18 @@ async function look(label: string, options: Record<string, unknown>) {
   }
 }
 
-export async function GET() {
+export async function GET(req: Request) {
   if (process.env.VERCEL_ENV === 'production') return new Response('Not found', { status: 404 });
   const out: unknown[] = [];
+  // ?save=1 runs the site's real save with no change, to prove a save goes through.
+  if (new URL(req.url).searchParams.get('save') === '1') {
+    try {
+      const posts = await mutate((b) => b.posts.length);
+      out.push({ label: 'save with no change', ok: true, posts });
+    } catch (err) {
+      out.push({ label: 'save with no change', ok: false, error: String(err) });
+    }
+  }
   try {
     const h = await head(KEY);
     out.push({ label: 'head', etag: h.etag, size: h.size, uploadedAt: h.uploadedAt, cacheControl: h.cacheControl });
