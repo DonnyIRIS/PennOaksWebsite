@@ -118,7 +118,7 @@ export function PostItem({ post, back, canRemove }: { post: Post; back: string; 
       {post.body && <p className="body">{post.body}</p>}
       <p className="meta">
         {post.byAdmin ? 'Penn Oaks Campground' : post.name}
-        {!post.byAdmin && post.lot && ', Lot ' + post.lot}, {when(post.createdAt)}
+        {post.lot && ', Lot ' + post.lot}, {when(post.createdAt)}
         {post.contact && <span className="contact">Reach me: {post.contact}</span>}
       </p>
       {canRemove && <Remove id={post.id} back={back} />}
@@ -227,10 +227,10 @@ export function Compose({ section, label, open, staff }: { section: Section; lab
             </label>
           </div>
         )}
-        {!event && !item && !staff && (
+        {!event && !item && (
           <label>
-            Lot number
-            <input name="lot" required maxLength={10} placeholder="12" />
+            <span>Lot number {staff && optional}</span>
+            <input name="lot" required={!staff} maxLength={10} placeholder="12" />
           </label>
         )}
         <label>

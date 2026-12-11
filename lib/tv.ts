@@ -38,7 +38,7 @@ export async function tvData(board: Board, weather: Weather | null): Promise<TvD
         id: p.id,
         title: p.title,
         body: p.body,
-        meta: (p.byAdmin ? 'Penn Oaks Campground' : p.name + (p.lot ? ', Lot ' + p.lot : '')) + ', ' + when(p.createdAt),
+        meta: (p.byAdmin ? 'Penn Oaks Campground' : p.name) + (p.lot ? ', Lot ' + p.lot : '') + ', ' + when(p.createdAt),
       })),
     events: visible(board, 'events')
       .slice(0, 12)

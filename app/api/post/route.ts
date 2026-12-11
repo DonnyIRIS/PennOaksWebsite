@@ -39,11 +39,11 @@ export async function POST(req: Request) {
   } else if (!post.body) {
     return fail('missing');
   }
-  if (section === 'announcements' && !staff) {
-    // Campers must give their lot number; it shows next to their name.
+  if (section === 'announcements') {
+    // Campers must give their lot number; staff may. It shows next to the name on the post.
     const lot = clean(f.get('lot'), 16).replace(/^(lot|site)/i, '').replace(/^[ #]+/, '').slice(0, 10);
-    if (!lot) return fail('missing');
-    post.lot = lot;
+    if (!staff && !lot) return fail('missing');
+    post.lot = lot || undefined;
   }
   if (section === 'classifieds') {
     const category = clean(f.get('category'), 20) as Category;
