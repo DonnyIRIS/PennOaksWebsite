@@ -1,0 +1,329 @@
+/* The admin page: a summary first, then one tab per job. */
+.adm-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 16px;
+  margin-bottom: 10px;
+}
+
+.adm-head h1 {
+  margin: 0;
+}
+
+/* Tabs: a row of chips that wraps onto a second line on a phone. */
+.adm-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.adm-tabs a,
+.adm-filters a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1.5px solid var(--green);
+  font-size: 0.95rem;
+  border-radius: 22px;
+  background: #fff;
+  color: var(--green);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.adm-tabs a[aria-current],
+.adm-filters a[aria-current] {
+  background: var(--green);
+  color: #fff;
+}
+
+.adm-badge {
+  min-width: 24px;
+  padding: 1px 7px;
+  border-radius: 12px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* Summary tiles: a big number over what it counts. Each one is a link to its list. */
+.adm-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+@media (min-width: 560px) {
+  .adm-tiles {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.adm-tile {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+.adm-tile b {
+  color: var(--green);
+  font: 700 2.3rem/1 var(--display);
+}
+
+.adm-tile-alert {
+  border-color: var(--danger);
+  background: #fbe9e5;
+}
+
+.adm-tile-alert b {
+  color: var(--danger);
+}
+
+/* The three Add buttons under the tiles. */
+.adm-quick {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+@media (min-width: 560px) {
+  .adm-quick {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.adm-quick .button {
+  margin-top: 0;
+  text-align: center;
+  line-height: 1.2;
+}
+
+/* Settings at a glance: name, how it stands, and a link to change it. */
+.adm-status,
+.adm-posts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adm-status li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 14px;
+  padding: 6px 0;
+  border-top: 1px solid var(--line);
+}
+
+.adm-status span {
+  grid-column: 1;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.adm-status b {
+  grid-column: 1;
+}
+
+.adm-status a {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.adm-on::before,
+.adm-off::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--pin);
+}
+
+.adm-off::before {
+  background: #b9c2b6;
+}
+
+/* A post as one row with its buttons on the right. */
+.adm-posts li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.adm-posts li > div:first-child {
+  min-width: 0;
+}
+
+.adm-posts a {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* The line under a post's title: its kind, a waiting tag, who and when. It wraps tidily on a phone. */
+.adm-posts .note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-top: 2px;
+}
+
+.adm-kind {
+  padding: 1px 8px;
+  border-radius: 5px;
+  background: #e9ede5;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.adm-posts .tag {
+  margin: 0;
+}
+
+.adm-buttons {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 14px;
+}
+
+.adm-buttons button:not(.quiet) {
+  min-height: 44px;
+  padding: 6px 14px;
+}
+
+.adm-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 12px;
+}
+
+.adm-filters a {
+  min-height: 40px;
+  padding: 4px 12px;
+  border-color: var(--line);
+  font-weight: 600;
+}
+
+.adm-filters span {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.adm-filters a[aria-current] span {
+  color: #dfe8d9;
+}
+
+/* A rental, camp info section or "Add" form folded shut to one line. */
+.adm-fold {
+  margin: 0 0 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.adm-fold[open] {
+  border-color: var(--green);
+}
+
+.adm-fold summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 16px;
+  cursor: pointer;
+}
+
+.adm-fold summary span {
+  color: var(--muted);
+  font-size: 0.95rem;
+  text-align: right;
+}
+
+.adm-add {
+  border-style: dashed;
+  border-color: var(--green);
+}
+
+.adm-add summary b {
+  color: var(--green);
+}
+
+.adm-add summary b::before {
+  content: '+ ';
+}
+
+.adm-form {
+  display: grid;
+  gap: 14px;
+  padding: 6px 16px 16px;
+}
+
+.adm-form h3 {
+  padding: 0;
+}
+
+/* One sign-in account: who it is, then where its emails go. */
+.adm-person {
+  margin: 0 0 10px;
+  padding: 12px 16px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.adm-person-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.adm-person-head p {
+  margin: 0;
+}
+
+.adm-person-head .note {
+  display: block;
+}
+
+.adm-inline {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+@media (max-width: 480px) {
+  .adm-inline {
+    grid-template-columns: 1fr;
+  }
+}

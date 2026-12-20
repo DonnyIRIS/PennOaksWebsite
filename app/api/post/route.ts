@@ -10,9 +10,10 @@ export async function POST(req: Request) {
   const f = await req.formData();
   const section = clean(f.get('section'), 20) as Section;
   if (!SECTIONS.includes(section) || !sameOrigin(req)) return new Response('Bad request', { status: 400 });
-  const fail = (code: string) => goTo('/' + section + '?error=' + code);
-
   const staff = await isStaff();
+  const fromAdmin = staff && clean(f.get('back'), 10) === 'admin';
+  const fail = (code: string) => goTo((fromAdmin ? '/admin?tab=posts&add=' + section + '&' : '/' + section + '?') + 'error=' + code);
+
   const age = formTokenAge(clean(f.get('token'), 80));
   // "website" is a hidden field people never see; only scripts fill it in.
   if (clean(f.get('website'), 200) || (!staff && (age < 2000 || age > 864e5))) return fail('retry');
@@ -76,5 +77,6 @@ export async function POST(req: Request) {
     const notice = pendingNotice(post);
     await sendMail(admins, notice.subject, notice.text);
   }
+  if (fromAdmin) return goTo('/admin?tab=posts&posted=1');
   return goTo('/' + section + (post.pending ? '?pending=1#p-' : '?posted=1#p-') + post.id);
 }

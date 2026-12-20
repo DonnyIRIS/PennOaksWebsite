@@ -77,7 +77,7 @@ const MESSAGES: Record<string, string> = {
   link: 'That is not a Vrbo web address. Copy the address of the listing from Vrbo and paste it in.',
   rentals: 'The board already lists 40 rentals. Delete one before adding another.',
   email: 'That email address does not look right. Check it and save again.',
-  noemail: 'No admin has an email address yet. Add one under Approval emails first.',
+  noemail: 'No admin has an email address yet. Add one on the Accounts tab first.',
   mailoff: 'Email is not connected yet, so nothing was sent.',
   mail: 'The email service did not take the message. Try again in a few minutes.',
   wifi: 'A Wi-Fi name can be up to 32 characters, and a Wi-Fi password is 8 to 63 characters. Check both and save again.',
@@ -148,7 +148,8 @@ export function EventItem({ post, canRemove }: { post: Post; canRemove?: boolean
 
 const optional = <span className="opt">optional</span>;
 
-export function Compose({ section, label, open, staff }: { section: Section; label: string; open?: boolean; staff?: boolean }) {
+// `back="admin"` is set by the admin page so a staff post lands back on its Posts tab.
+export function Compose({ section, label, open, staff, back }: { section: Section; label: string; open?: boolean; staff?: boolean; back?: string }) {
   const event = section === 'events';
   const item = section === 'classifieds';
   return (
@@ -157,6 +158,7 @@ export function Compose({ section, label, open, staff }: { section: Section; lab
       <form method="post" action="/api/post">
         <input type="hidden" name="section" value={section} />
         <input type="hidden" name="token" value={formToken()} />
+        {back && <input type="hidden" name="back" value={back} />}
         <p className="trap" aria-hidden="true">
           <label>
             Website

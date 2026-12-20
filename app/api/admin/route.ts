@@ -6,7 +6,8 @@ import { calendarLink } from '@/lib/bookings';
 import { sendMail } from '@/lib/mail';
 
 const SESSION = { ...COOKIE, maxAge: 30 * 86400 };
-const fail = (code: string) => goTo('/admin?error=' + code);
+// The tabs of the admin page. Every form says which tab it is on, so the answer lands back on that tab.
+const TABS = ['posts', 'info', 'rentals', 'tv', 'accounts', 'settings'];
 // Passwords are taken as typed (no trimming), up to 100 characters.
 const password = (v: FormDataEntryValue | null) => String(v ?? '').slice(0, 100);
 
@@ -24,6 +25,9 @@ export async function POST(req: Request) {
   if (!sameOrigin(req)) return new Response('Bad request', { status: 400 });
   const f = await req.formData();
   const action = clean(f.get('action'), 20);
+  const tab = clean(f.get('tab'), 12);
+  const to = (query: string) => goTo('/admin?' + (TABS.includes(tab) ? 'tab=' + tab + '&' : '') + query);
+  const fail = (code: string) => to('error=' + code);
   const jar = await cookies();
 
   if (action === 'login') {
@@ -55,7 +59,7 @@ export async function POST(req: Request) {
       b.accounts = b.accounts.map((a) => (a.id === me.id ? { ...a, ...fresh } : a));
     });
     jar.set('po_admin', sessionCookie(me.id, fresh.hash), SESSION);
-    return goTo('/admin?saved=1');
+    return to('saved=1');
   }
 
   // Admins and moderators both approve Buy & sell posts. Rejecting one is the ordinary remove.
@@ -65,7 +69,7 @@ export async function POST(req: Request) {
       const post = b.posts.find((p) => p.id === id);
       if (post) delete post.pending;
     });
-    return goTo('/admin?approved=1');
+    return to('approved=1');
   }
 
   // Admins and moderators both look after the Vrbo rentals list.
@@ -74,7 +78,7 @@ export async function POST(req: Request) {
     await mutate((b) => {
       b.rentals = b.rentals.filter((x) => x.id !== id);
     });
-    return goTo('/admin?saved=1');
+    return to('saved=1');
   }
   if (action === 'rental-save') {
     const typedCalendar = clean(f.get('calendar'), 600);
@@ -101,7 +105,7 @@ export async function POST(req: Request) {
       if (err instanceof BoardError) return fail(err.message);
       throw err;
     }
-    return goTo('/admin?saved=1');
+    return to('saved=1&open=' + rental.id);
   }
 
   // Everything below is for admins only.
@@ -137,7 +141,7 @@ export async function POST(req: Request) {
     const text = 'This is a test from the Penn Oaks Campground board. Approval emails will come to this address.';
     const sent = await sendMail(adminEmails(await getBoard()), 'Test email from the Penn Oaks board', text);
     if (sent !== 'sent') return fail(sent === 'off' ? 'mailoff' : sent === 'none' ? 'noemail' : 'mail');
-    return goTo('/admin?tested=1');
+    return to('tested=1');
   }
   if (action === 'info-save') {
     const id = clean(f.get('id'), 20) || randomBytes(4).toString('hex');
@@ -149,6 +153,7 @@ export async function POST(req: Request) {
       if (existing) Object.assign(existing, { title, body });
       else b.info.push({ id, title, body });
     });
+    return to('saved=1&open=' + id);
   }
   if (action === 'info-delete') {
     const id = clean(f.get('id'), 20);
@@ -186,5 +191,5 @@ export async function POST(req: Request) {
       b.accounts = b.accounts.filter((a) => a.id !== id);
     });
   }
-  return goTo('/admin?saved=1');
+  return to('saved=1');
 }
