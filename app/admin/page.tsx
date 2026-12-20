@@ -197,6 +197,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
   const posts = [...board.posts].sort((a, b) => b.createdAt - a.createdAt);
   const held = waiting(board);
   const opened = one(q.open);
+  const bookings = await Promise.all(board.rentals.map((r) => getBookings(r.calendar)));
+  const needs = attention(board, held, bookings, admin);
+  const total = needs.reduce((sum, n) => sum + n.count, 0);
 
   return (
     <Shell current="/admin">
@@ -210,7 +213,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
         {tabs.map(([key, label]) => (
           <Link key={key} href={key === 'summary' ? '/admin' : '/admin?tab=' + key} aria-current={key === tab ? 'page' : undefined}>
             {label}
-            {key === 'posts' && held.length > 0 && <span className="adm-badge">{held.length}</span>}
+            <Badge n={key === 'summary' ? total : needs.filter((n) => n.tab === key).reduce((sum, n) => sum + n.count, 0)} />
           </Link>
         ))}
       </nav>
@@ -221,10 +224,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
         </p>
       )}
 
-      {tab === 'summary' && <Summary board={board} admin={admin} posts={posts} held={held} />}
+      {tab === 'summary' && <Summary board={board} admin={admin} posts={posts} held={held} needs={needs} />}
       {tab === 'posts' && <Posts posts={posts} held={held} show={one(q.show)} add={one(q.add)} />}
       {tab === 'info' && <Info board={board} opened={opened} />}
-      {tab === 'rentals' && <Rentals board={board} opened={opened} bookings={await Promise.all(board.rentals.map((r) => getBookings(r.calendar)))} />}
+      {tab === 'rentals' && <Rentals board={board} opened={opened} bookings={bookings} />}
       {tab === 'tv' && <Tv board={board} admin={admin} />}
       {tab === 'accounts' && <Accounts board={board} meId={me.id} />}
       {tab === 'settings' && <Settings board={board} admin={admin} owner={me.id === OWNER.id} />}
@@ -232,8 +235,36 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
   );
 }
 
+// What needs a look, tab by tab. Each line becomes a red number on its tab and a line on the Summary.
+// Only real problems count: an optional box left empty (a rental with no calendar link) does not.
+type Need = { tab: Tab; count: number; text: string };
+function attention(board: Board, held: Post[], bookings: (Booking[] | null)[], admin: boolean): Need[] {
+  const needs: Need[] = [];
+  if (held.length) needs.push({ tab: 'posts', count: held.length, text: count(held.length, 'post') + ' waiting for approval' });
+  const broken = board.rentals.filter((r, i) => r.calendar && bookings[i] === null).length;
+  if (broken) needs.push({ tab: 'rentals', count: broken, text: count(broken, 'Vrbo calendar') + (broken === 1 ? ' is' : ' are') + ' not loading' });
+  if (admin) {
+    const empty = board.info.filter((s) => !s.body.trim()).length;
+    if (empty) needs.push({ tab: 'info', count: empty, text: count(empty, 'camp info section') + (empty === 1 ? ' has' : ' have') + ' no text' });
+    const emails = [board.settings.ownerEmail, ...board.accounts.filter((a) => a.role === 'admin').map((a) => a.email)].filter(Boolean).length;
+    if (!mailReady()) needs.push({ tab: 'accounts', count: 1, text: 'Approval emails are off: email is not connected' });
+    else if (!emails) needs.push({ tab: 'accounts', count: 1, text: 'Approval emails have nowhere to go: no admin has an address' });
+  }
+  return needs;
+}
+
+// The red number on a tab. Nothing shows when the count is zero.
+function Badge({ n }: { n: number }) {
+  if (!n) return null;
+  return (
+    <span className="adm-badge" aria-label={n + ' to look at'}>
+      {n}
+    </span>
+  );
+}
+
 // The first screen: what is on the board, what needs doing, and the quickest ways to add or delete.
-function Summary({ board, admin, posts, held }: { board: Board; admin: boolean; posts: Post[]; held: Post[] }) {
+function Summary({ board, admin, posts, held, needs }: { board: Board; admin: boolean; posts: Post[]; held: Post[]; needs: Need[] }) {
   const emails = [board.settings.ownerEmail, ...board.accounts.filter((a) => a.role === 'admin').map((a) => a.email)].filter(Boolean).length;
   const linked = board.rentals.filter((r) => r.calendar).length;
   // Waiting posts have their own list higher up, so they are left out of "Newest posts".
@@ -265,6 +296,19 @@ function Summary({ board, admin, posts, held }: { board: Board; admin: boolean; 
   ];
   return (
     <>
+      {needs.length > 0 && (
+        <div className="adm-needs">
+          <h2>Needs a look</h2>
+          <ul>
+            {needs.map((n) => (
+              <li key={n.tab + n.text}>
+                <Badge n={n.count} />
+                <Link href={n.tab === 'posts' ? '#waiting' : '/admin?tab=' + n.tab}>{n.text}</Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <div className="adm-tiles">
         {tiles.map(([n, label, href]) => (
           <a key={label} href={href} className={label === 'Waiting for approval' && n > 0 ? 'adm-tile adm-tile-alert' : 'adm-tile'}>

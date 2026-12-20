@@ -54,6 +54,38 @@
   text-align: center;
 }
 
+/* "Needs a look" at the top of the Summary: one line for each red number on the tabs. */
+.adm-needs {
+  margin: 0 0 14px;
+  padding: 10px 14px 6px;
+  border: 1.5px solid var(--danger);
+  border-radius: 10px;
+  background: #fbe9e5;
+}
+
+.adm-needs h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.adm-needs ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.adm-needs li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.adm-needs a {
+  color: var(--ink);
+  font-weight: 600;
+}
+
 /* Summary tiles: a big number over what it counts. Each one is a link to its list. */
 .adm-tiles {
   display: grid;
