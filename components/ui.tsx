@@ -53,6 +53,9 @@ const MESSAGES: Record<string, string> = {
   posted: 'Posted. It is on the board now.',
   removed: 'Removed from the board.',
   saved: 'Saved.',
+  restored: 'Put back on the board.',
+  gone: 'That post is no longer on the board.',
+  eventdate: 'That date does not look right. Pick the date again and save.',
   pending: 'Sent to the campground for approval. It will show on the board once it is approved.',
   approved: 'Approved. It is on the board now.',
   tested: 'Test email sent. Check the inbox of each admin address.',
@@ -77,14 +80,14 @@ const MESSAGES: Record<string, string> = {
   link: 'That is not a Vrbo web address. Copy the address of the listing from Vrbo and paste it in.',
   rentals: 'The board already lists 40 rentals. Delete one before adding another.',
   email: 'That email address does not look right. Check it and save again.',
-  noemail: 'No admin has an email address yet. Add one on the Accounts tab first.',
+  noemail: 'No admin has an email address yet. Add one under Settings, Accounts and approval emails.',
   mailoff: 'Email is not connected yet, so nothing was sent.',
   mail: 'The email service did not take the message. Try again in a few minutes.',
   wifi: 'A Wi-Fi name can be up to 32 characters, and a Wi-Fi password is 8 to 63 characters. Check both and save again.',
 };
 
 export function Flash({ q }: { q: Query }) {
-  const done = ['posted', 'pending', 'approved', 'tested', 'removed', 'saved'].find((k) => q[k]);
+  const done = ['posted', 'pending', 'approved', 'tested', 'removed', 'restored', 'saved'].find((k) => q[k]);
   const key = done || (typeof q.error === 'string' ? q.error : '');
   if (!MESSAGES[key]) return null;
   return (
@@ -235,17 +238,15 @@ export function Compose({ section, label, open, staff, back }: { section: Sectio
             <input name="lot" required={!staff} maxLength={10} placeholder="12" />
           </label>
         )}
-        <label>
-          Your name
-          <input
-            name="name"
-            required={!staff}
-            maxLength={40}
-            autoComplete="name"
-            placeholder={staff ? 'Penn Oaks Campground' : event ? 'First name and site number' : 'First name'}
-          />
-        </label>
+        {/* A staff post always shows as "Penn Oaks Campground", so only campers are asked for a name. */}
+        {!staff && (
+          <label>
+            Your name
+            <input name="name" required maxLength={40} autoComplete="name" placeholder={event ? 'First name and site number' : 'First name'} />
+          </label>
+        )}
         <p className="note">
+          {staff && 'This shows as posted by Penn Oaks Campground. '}
           {item && !staff && 'The campground checks each post before it goes up. Your site number and phone show on it. '}
           {!event && !item && !staff && 'Your lot number shows on your post. '}
           Anyone with this web address can read what you post.

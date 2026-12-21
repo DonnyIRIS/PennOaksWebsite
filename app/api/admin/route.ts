@@ -1,13 +1,14 @@
 import { randomBytes } from 'crypto';
 import { cookies } from 'next/headers';
-import { adminEmails, BoardError, getBoard, mutate, validEmail, vrboLink, type Role } from '@/lib/board';
+import { adminEmails, BoardError, CATEGORIES, getBoard, mutate, validEmail, vrboLink, type Category, type Role } from '@/lib/board';
 import { checkLogin, clean, COOKIE, currentStaff, goTo, hashPassword, ipHash, OWNER, sameOrigin, sessionCookie } from '@/lib/auth';
 import { calendarLink } from '@/lib/bookings';
 import { sendMail } from '@/lib/mail';
 
 const SESSION = { ...COOKIE, maxAge: 30 * 86400 };
 // The tabs of the admin page. Every form says which tab it is on, so the answer lands back on that tab.
-const TABS = ['posts', 'info', 'rentals', 'tv', 'accounts', 'settings'];
+const TABS = ['posts', 'info', 'rentals', 'settings'];
+const SHOW = ['announcements', 'events', 'classifieds'];
 // Passwords are taken as typed (no trimming), up to 100 characters.
 const password = (v: FormDataEntryValue | null) => String(v ?? '').slice(0, 100);
 
@@ -26,7 +27,17 @@ export async function POST(req: Request) {
   const f = await req.formData();
   const action = clean(f.get('action'), 20);
   const tab = clean(f.get('tab'), 12);
-  const to = (query: string) => goTo('/admin?' + (TABS.includes(tab) ? 'tab=' + tab + '&' : '') + query);
+  // "show" is the filter on the Posts list and "open" is the part of a tab that was unfolded; both are kept.
+  const show = clean(f.get('show'), 20);
+  const open = clean(f.get('open'), 12).replace(/[^a-z0-9]/g, '');
+  const to = (query: string) =>
+    goTo(
+      '/admin?' +
+        (TABS.includes(tab) ? 'tab=' + tab + '&' : '') +
+        (SHOW.includes(show) ? 'show=' + show + '&' : '') +
+        query +
+        (open && !query.includes('open=') ? '&open=' + open : ''),
+    );
   const fail = (code: string) => to('error=' + code);
   const jar = await cookies();
 
@@ -78,6 +89,53 @@ export async function POST(req: Request) {
     await mutate((b) => {
       b.rentals = b.rentals.filter((x) => x.id !== id);
     });
+    return to('saved=1');
+  }
+  // Put back a post that staff deleted in the last week.
+  if (action === 'post-restore') {
+    const id = clean(f.get('id'), 20);
+    await mutate((b) => {
+      const kept = (b.trash || []).find((t) => t.post.id === id);
+      if (!kept) return;
+      b.trash = (b.trash || []).filter((t) => t !== kept);
+      if (!b.posts.some((p) => p.id === id)) b.posts.push(kept.post);
+    });
+    return to('restored=1');
+  }
+  // Change a post in place, so a typo does not mean deleting it and typing it again.
+  if (action === 'post-edit') {
+    const id = clean(f.get('id'), 20);
+    const title = clean(f.get('title'), 80);
+    const body = clean(f.get('body'), 1500);
+    const again = (code: string) => to('error=' + code + '&edit=' + id);
+    if (!title) return again('missing');
+    try {
+      await mutate((b) => {
+        const p = b.posts.find((x) => x.id === id);
+        if (!p) throw new BoardError('gone');
+        if (p.section === 'events') {
+          const date = clean(f.get('date'), 10);
+          const time = clean(f.get('time'), 5);
+          if (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date) || Number.isNaN(Date.parse(date))) throw new BoardError('eventdate');
+          if (time && !/^[0-9]{2}:[0-9]{2}$/.test(time)) throw new BoardError('missing');
+          Object.assign(p, { date, time: time || undefined, place: clean(f.get('place'), 80) || undefined });
+        } else if (!body) {
+          throw new BoardError('missing');
+        }
+        if (p.section === 'announcements') {
+          p.lot = clean(f.get('lot'), 16).replace(/^(lot|site)/i, '').replace(/^[ #]+/, '').slice(0, 10) || undefined;
+        }
+        if (p.section === 'classifieds') {
+          const category = clean(f.get('category'), 20) as Category;
+          if (!(category in CATEGORIES)) throw new BoardError('missing');
+          Object.assign(p, { category, price: clean(f.get('price'), 30) || undefined, contact: clean(f.get('contact'), 60) || undefined });
+        }
+        Object.assign(p, { title, body });
+      });
+    } catch (err) {
+      if (err instanceof BoardError) return again(err.message);
+      throw err;
+    }
     return to('saved=1');
   }
   if (action === 'rental-save') {

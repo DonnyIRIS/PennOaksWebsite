@@ -50,6 +50,8 @@ export type Board = {
     wifi?: { name: string; password: string };
   };
   accounts: Account[];
+  // Posts that staff deleted in the last week, newest first, so a slip can be undone. Never shown to the public.
+  trash?: { post: Post; at: number }[];
 };
 
 // The whole board lives in one JSON document: Vercel Blob in production, a local file in development.
@@ -100,6 +102,7 @@ function prune(b: Board) {
       p.section === 'events' ? (p.date || '') >= monthAgo : p.section === 'classifieds' ? now - p.createdAt < 60 * DAY : true,
     )
     .slice(-800);
+  if (b.trash) b.trash = b.trash.filter((t) => now - t.at < 7 * DAY).slice(0, 10);
 }
 
 // Read the latest copy, change it, and write it back. The write only succeeds if nobody
