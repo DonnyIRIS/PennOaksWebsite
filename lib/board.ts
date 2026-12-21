@@ -24,7 +24,7 @@ export type Post = {
   date?: string;
   time?: string;
   place?: string;
-  // A camper's Buy & sell post waits, hidden, until staff approve it.
+  // Anything a camper posts waits, hidden, until staff approve it. Staff posts go straight up.
   pending?: boolean;
 };
 export type InfoSection = { id: string; title: string; body: string };

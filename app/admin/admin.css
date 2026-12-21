@@ -202,6 +202,15 @@
   font: 700 2rem/1 var(--display);
 }
 
+/* "2 waiting" under a tile's label: posts in that category that still need approval. */
+.adm-more {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  color: var(--danger);
+}
+
 /* A post as one row with its buttons on the right. */
 .adm-row {
   display: flex;
@@ -318,8 +327,13 @@
   font-weight: 400;
 }
 
-.adm-filters a[aria-current] span {
+.adm-filters a[aria-current] span:not(.adm-badge) {
   color: #dfe8d9;
+}
+
+.adm-filters .adm-badge {
+  color: #fff;
+  font-weight: 700;
 }
 
 /* Links under the newest posts on Home. */

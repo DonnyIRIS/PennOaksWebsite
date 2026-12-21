@@ -97,6 +97,16 @@ export function Flash({ q }: { q: Query }) {
   );
 }
 
+// On the public pages: tells signed-in staff how many posts in this section are waiting, with a link to review them.
+export function StaffWaiting({ n }: { n: number }) {
+  if (!n) return null;
+  return (
+    <p className="flash">
+      {n === 1 ? '1 post is' : n + ' posts are'} waiting for approval. <Link href="/admin#waiting">Review</Link>
+    </p>
+  );
+}
+
 export function Remove({ id, back, label }: { id: string; back: string; label?: string }) {
   return (
     <form method="post" action="/api/remove" className="remove">
@@ -118,6 +128,7 @@ export function PostItem({ post, back, canRemove }: { post: Post; back: string; 
         {post.title}
         {post.price && <span className="price">{post.price}</span>}
       </h3>
+      {post.date && <p className="where">{[dayParts(post.date).short, clock(post.time), post.place].filter(Boolean).join(', ')}</p>}
       {post.body && <p className="body">{post.body}</p>}
       <p className="meta">
         {post.byAdmin ? 'Penn Oaks Campground' : post.name}
@@ -139,6 +150,7 @@ export function EventItem({ post, canRemove }: { post: Post; canRemove?: boolean
         <b>{d.day}</b>
       </time>
       <div>
+        {post.pending && <span className="tag tag-wait tag-first">Waiting for approval</span>}
         <h3>{post.title}</h3>
         {where && <p className="where">{where}</p>}
         {post.body && <p className="body">{post.body}</p>}
@@ -247,8 +259,9 @@ export function Compose({ section, label, open, staff, back }: { section: Sectio
         )}
         <p className="note">
           {staff && 'This shows as posted by Penn Oaks Campground. '}
-          {item && !staff && 'The campground checks each post before it goes up. Your site number and phone show on it. '}
-          {!event && !item && !staff && 'Your lot number shows on your post. '}
+          {!staff && 'The campground checks each post before it goes up. '}
+          {item && !staff && 'Your site number and phone show on it. '}
+          {!event && !item && !staff && 'Your lot number shows on it. '}
           Anyone with this web address can read what you post.
         </p>
         <button type="submit">{label}</button>

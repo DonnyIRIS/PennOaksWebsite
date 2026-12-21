@@ -1,4 +1,4 @@
-import { CATEGORIES, type Post } from '@/lib/board';
+import { CATEGORIES, clock, dayParts, type Post } from '@/lib/board';
 import { SITE } from '@/lib/contact';
 
 // Email goes out through Resend (resend.com). RESEND_API_KEY comes from the Resend
@@ -33,15 +33,19 @@ export async function sendMail(to: string[], subject: string, text: string): Pro
   }
 }
 
-// The message admins get when a camper's Buy & sell post is waiting.
+// The message admins get when something a camper posted is waiting.
+const NOTICE = { announcements: 'announcement', events: 'event', classifieds: 'Buy & sell post' } as const;
 export function pendingNotice(post: Post) {
+  const kind = NOTICE[post.section];
   const lines = [
-    'A new Buy & sell post is waiting for approval. It will not show on the board until someone approves it.',
+    'A new ' + kind + ' is waiting for approval. It will not show on the board until someone approves it.',
     '',
-    'Kind: ' + (post.category ? CATEGORIES[post.category] : ''),
-    'What it is: ' + post.title,
+    post.category && 'Kind: ' + CATEGORIES[post.category],
+    (post.section === 'classifieds' ? 'What it is: ' : post.section === 'events' ? 'What is happening: ' : 'Headline: ') + post.title,
+    post.date && 'When: ' + [dayParts(post.date).short, clock(post.time)].filter(Boolean).join(', '),
+    post.place && 'Where: ' + post.place,
     post.price && 'Price: ' + post.price,
-    'From: ' + post.name,
+    'From: ' + post.name + (post.lot ? ', Lot ' + post.lot : ''),
     post.contact && 'How to reach them: ' + post.contact,
     '',
     post.body,
@@ -49,5 +53,6 @@ export function pendingNotice(post: Post) {
     'Approve or reject it here (sign in first):',
     ADMIN_PAGE,
   ];
-  return { subject: 'Buy & sell post waiting: ' + post.title, text: lines.filter((l) => typeof l === 'string').join(NL) };
+  const subject = kind[0].toUpperCase() + kind.slice(1) + ' waiting: ' + post.title;
+  return { subject, text: lines.filter((l) => typeof l === 'string').join(NL) };
 }

@@ -58,9 +58,9 @@ export async function POST(req: Request) {
     const digits = phone.split(/[^0-9]/).join('').length;
     if ((phone || !staff) && (digits < 10 || /[^0-9 ()+.x-]/i.test(phone))) return fail('phone');
     post.contact = [site && 'Site ' + site, phone].filter(Boolean).join(', ') || undefined;
-    // A camper's post waits for the campground to approve it. Staff posts go straight up.
-    if (!staff) post.pending = true;
   }
+  // Whatever a camper posts waits for the campground to approve it. Staff posts go straight up.
+  if (!staff) post.pending = true;
 
   let admins: string[];
   try {

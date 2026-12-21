@@ -386,11 +386,13 @@ function Home({ board, posts, held, needs }: { board: Board; posts: Post[]; held
   // Waiting posts are handled right here, so they are left out of "Newest posts".
   const newest = posts.filter((p) => !p.pending);
   const others = needs.filter((n) => n.tab !== 'posts');
-  const tiles: [number, string, string][] = [
-    [visible(board, 'announcements').length, 'Announcements', '/admin?tab=posts&show=announcements'],
-    [visible(board, 'events').length, 'Events coming up', '/admin?tab=posts&show=events'],
-    [visible(board, 'classifieds').length, 'Buy & sell posts', '/admin?tab=posts&show=classifieds'],
-    [board.rentals.length, 'Vrbo rentals', '/admin?tab=rentals'],
+  const waitingIn = (s: Section) => held.filter((p) => p.section === s).length;
+  // Each tile: how many are on the board, what they are, where the list is, and how many more are waiting.
+  const tiles: [number, string, string, number][] = [
+    [visible(board, 'announcements').length, 'Announcements', '/admin?tab=posts&show=announcements', waitingIn('announcements')],
+    [visible(board, 'events').length, 'Events coming up', '/admin?tab=posts&show=events', waitingIn('events')],
+    [visible(board, 'classifieds').length, 'Buy & sell posts', '/admin?tab=posts&show=classifieds', waitingIn('classifieds')],
+    [board.rentals.length, 'Vrbo rentals', '/admin?tab=rentals', 0],
   ];
   return (
     <>
@@ -402,7 +404,7 @@ function Home({ board, posts, held, needs }: { board: Board; posts: Post[]; held
           {held.length > 0 && (
             <>
               <p>
-                {count(held.length, 'Buy & sell post')} from {held.length === 1 ? 'a camper is' : 'campers are'} hidden until you approve{' '}
+                {count(held.length, 'post')} from {held.length === 1 ? 'a camper is' : 'campers are'} hidden until you approve{' '}
                 {held.length === 1 ? 'it' : 'them'}.
               </p>
               <Waiting held={held} back="/admin" tab="summary" />
@@ -431,10 +433,15 @@ function Home({ board, posts, held, needs }: { board: Board; posts: Post[]; held
 
       <h2>On the board now</h2>
       <div className="adm-tiles">
-        {tiles.map(([n, label, href]) => (
+        {tiles.map(([n, label, href, more]) => (
           <a key={label} href={href} className="adm-tile">
             <b>{n}</b>
             {label}
+            {more > 0 && (
+              <span className="adm-more">
+                <Badge n={more} /> waiting
+              </span>
+            )}
           </a>
         ))}
       </div>
@@ -461,9 +468,15 @@ function Home({ board, posts, held, needs }: { board: Board; posts: Post[]; held
 function Posts({ board, posts, held, show, add, editing }: { board: Board; posts: Post[]; held: Post[]; show: string; add: string; editing: string }) {
   const list = show ? posts.filter((p) => p.section === show) : posts;
   const back = '/admin?tab=posts' + (show ? '&show=' + show : '');
-  const filters: [string, string, number][] = [
-    ['', 'All', posts.length],
-    ...(Object.keys(KINDS) as Section[]).map((s): [string, string, number] => [s, KINDS[s] + (s === 'classifieds' ? '' : 's'), posts.filter((p) => p.section === s).length]),
+  // Each filter: its key, its name, how many posts it holds, and how many of those are waiting for approval.
+  const filters: [string, string, number, number][] = [
+    ['', 'All', posts.length, held.length],
+    ...(Object.keys(KINDS) as Section[]).map((s): [string, string, number, number] => [
+      s,
+      KINDS[s] + (s === 'classifieds' ? '' : 's'),
+      posts.filter((p) => p.section === s).length,
+      held.filter((p) => p.section === s).length,
+    ]),
   ];
   const trash = board.trash || [];
   return (
@@ -476,16 +489,17 @@ function Posts({ board, posts, held, show, add, editing }: { board: Board; posts
       {held.length > 0 && (
         <>
           <h2 id="waiting">Waiting for approval</h2>
-          <p>These Buy &amp; sell posts from campers stay hidden until you approve them.</p>
+          <p>These posts from campers stay hidden until you approve them.</p>
           <Waiting held={held} back="/admin?tab=posts" tab="posts" />
         </>
       )}
 
       <h2>All posts</h2>
       <div className="adm-filters">
-        {filters.map(([key, label, n]) => (
+        {filters.map(([key, label, n, more]) => (
           <Link key={label} href={'/admin?tab=posts' + (key ? '&show=' + key : '')} aria-current={show === key ? 'true' : undefined}>
             {label} <span>{n}</span>
+            <Badge n={more} />
           </Link>
         ))}
       </div>
@@ -646,11 +660,12 @@ function Settings({ board, admin, meId, opened, needs }: { board: Board; admin: 
     <>
       <h2>Settings</h2>
       {admin && (
-        <Fold title="Who can post announcements" hint={board.settings.openAnnouncements ? 'Anyone' : 'Staff only'} open={opened === 'announce'}>
+        <Fold title="Who can post announcements" hint={board.settings.openAnnouncements ? 'Campers and staff' : 'Staff only'} open={opened === 'announce'}>
           <Act tab="settings" action="settings" open="announce" className="adm-form">
             <label className="check">
               <input type="checkbox" name="openAnnouncements" defaultChecked={board.settings.openAnnouncements} />
-              Let anyone post announcements. When this is off, only admins and moderators can.
+              Let campers post announcements. Their posts still wait for your approval. When this is off, only admins and
+              moderators can post announcements.
             </label>
             <button type="submit">Save setting</button>
           </Act>
@@ -711,8 +726,8 @@ function Settings({ board, admin, meId, opened, needs }: { board: Board; admin: 
         >
           <div className="adm-form">
             <p className="note">
-              Admins can do everything here. Moderators can add, edit and delete posts and look after rentals. When a camper
-              posts in Buy &amp; sell, an email goes to every admin with an address below.
+              Admins can do everything here. Moderators can approve, add, edit and delete posts and look after rentals. When
+              a camper posts anything, an email goes to every admin with an address below.
             </p>
             {!mailReady() && (
               <p className="flash flash-error">Email is not connected yet, so no messages go out. Posts still wait on the Home tab.</p>

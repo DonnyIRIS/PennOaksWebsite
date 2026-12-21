@@ -346,6 +346,12 @@ p {
   color: var(--post);
 }
 
+/* A waiting tag with no other tag before it sits flush left. */
+.tag-first,
+.post > .tag-wait:first-child {
+  margin-left: 0;
+}
+
 .chips {
   display: flex;
   flex-wrap: wrap;
